@@ -59,14 +59,20 @@ export const RoutineTrackingView: React.FC<RoutineTrackingViewProps> = () => {
       const res = await fetch(`/api/routines/history?year=${year}&month=${month}`);
       if (res.ok) {
         const json = await res.json();
-        if (json && json.todayStr) {
+        if (json && json.days) {
           setData(json);
           try {
             localStorage.setItem(`cached_routine_history_${year}_${month}`, JSON.stringify(json));
           } catch (e) {}
-          if (!selectedDateStr) {
-            setSelectedDateStr(json.todayStr);
-          }
+          setSelectedDateStr((prev) => {
+            if (prev && json.days.some((d: any) => d.date === prev)) {
+              return prev;
+            }
+            if (json.todayStr && json.days.some((d: any) => d.date === json.todayStr)) {
+              return json.todayStr;
+            }
+            return json.days[0]?.date || '';
+          });
           setLoading(false);
           return;
         }
@@ -82,9 +88,15 @@ export const RoutineTrackingView: React.FC<RoutineTrackingViewProps> = () => {
       if (cached) {
         const parsed = JSON.parse(cached);
         setData(parsed);
-        if (!selectedDateStr && parsed.todayStr) {
-          setSelectedDateStr(parsed.todayStr);
-        }
+        setSelectedDateStr((prev) => {
+          if (prev && parsed.days?.some((d: any) => d.date === prev)) {
+            return prev;
+          }
+          if (parsed.todayStr && parsed.days?.some((d: any) => d.date === parsed.todayStr)) {
+            return parsed.todayStr;
+          }
+          return parsed.days?.[0]?.date || '';
+        });
       }
     } catch (e) {}
   };
@@ -111,6 +123,8 @@ export const RoutineTrackingView: React.FC<RoutineTrackingViewProps> = () => {
     }
     setCurrentYear(newYear);
     setCurrentMonth(newMonth);
+    const newDateStr = `${newYear}-${String(newMonth).padStart(2, '0')}-01`;
+    setSelectedDateStr(newDateStr);
   };
 
   const goToCurrentMonth = () => {
@@ -121,6 +135,9 @@ export const RoutineTrackingView: React.FC<RoutineTrackingViewProps> = () => {
   };
 
   const handleToggleRoutineStatus = async (routineId: string, currentStatus: string) => {
+    const targetDate = selectedDay?.date || selectedDateStr || data?.todayStr;
+    if (!targetDate) return;
+
     const newStatus = currentStatus === 'completed' ? 'pending' : 'completed';
     setActionLoading(routineId);
 
@@ -128,13 +145,13 @@ export const RoutineTrackingView: React.FC<RoutineTrackingViewProps> = () => {
     setData((prev: any) => {
       if (!prev) return prev;
       const updatedDays = (prev.days || []).map((d: any) => {
-        if (d.date !== selectedDateStr) return d;
+        if (d.date !== targetDate) return d;
         const updatedRoutines = (d.routines || []).map((r: any) => {
           if (r.id !== routineId) return r;
           return {
             ...r,
             status: newStatus,
-            completed_at: newStatus === 'completed' ? new Date().toISOString() : null
+            completed_at: null
           };
         });
         const completedCount = updatedRoutines.filter((r: any) => r.status === 'completed').length;
@@ -160,31 +177,18 @@ export const RoutineTrackingView: React.FC<RoutineTrackingViewProps> = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           routine_id: routineId,
-          status: newStatus
+          status: newStatus,
+          date: targetDate
         })
       });
 
       if (res.ok) {
-        fetchHistory(currentYear, currentMonth);
+        await fetchHistory(currentYear, currentMonth);
       }
     } catch (e) {
       console.warn('Network error toggling routine:', e);
     } finally {
       setActionLoading(null);
-    }
-  };
-
-  const formatTimeArabic = (isoString?: string | null) => {
-    if (!isoString) return '';
-    try {
-      const d = new Date(isoString);
-      let hour = d.getHours();
-      const minute = String(d.getMinutes()).padStart(2, '0');
-      const isPM = hour >= 12;
-      hour = hour % 12 || 12;
-      return `${hour}:${minute} ${isPM ? 'م' : 'ص'}`;
-    } catch {
-      return isoString;
     }
   };
 
@@ -507,11 +511,6 @@ export const RoutineTrackingView: React.FC<RoutineTrackingViewProps> = () => {
                             <span className="px-1.5 py-0.2 rounded bg-slate-800 border border-slate-700 text-slate-300">
                               {isHabit ? 'عادة يومية' : 'ورد ديني'}
                             </span>
-                            {isCompleted && routine.completed_at && (
-                              <span className="text-teal-400">
-                                • {formatTimeArabic(routine.completed_at)}
-                              </span>
-                            )}
                           </div>
                         </div>
                       </div>

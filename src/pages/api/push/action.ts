@@ -102,10 +102,10 @@ export const POST: APIRoute = async (context) => {
         const logId = `rotlog-${userId}-${todayStr}-${routineId}`;
         await db.prepare(`
           INSERT INTO routines_log (id, user_id, routine_id, date, status, completed_at, next_reminder_at)
-          VALUES (?, ?, ?, ?, 'completed', CURRENT_TIMESTAMP, NULL)
+          VALUES (?, ?, ?, ?, 'completed', NULL, NULL)
           ON CONFLICT(user_id, routine_id, date) DO UPDATE SET
             status = 'completed',
-            completed_at = CURRENT_TIMESTAMP,
+            completed_at = NULL,
             next_reminder_at = NULL
         `).bind(logId, userId, routineId, todayStr).run();
 
