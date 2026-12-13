@@ -3,7 +3,6 @@ import {
   Bell,
   CalendarCheck, Settings,
   LogOut,
-  Send,
   Smartphone,
   CheckCircle,
   Clock,
@@ -34,7 +33,6 @@ interface HeaderProps {
   onMainTabChange: (tab: MainTab) => void;
   onSubTabChange: (subTab: SubTab) => void;
   onOpenSettings: () => void;
-  onTriggerTest: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -44,8 +42,7 @@ export const Header: React.FC<HeaderProps> = ({
   activeSubTab,
   onMainTabChange,
   onSubTabChange,
-  onOpenSettings,
-  onTriggerTest
+  onOpenSettings
 }) => {
   const [pushStatus, setPushStatus] = useState<'checking' | 'active' | 'inactive' | 'unsupported'>('checking');
   const [isSubscribing, setIsSubscribing] = useState(false);
@@ -150,16 +147,6 @@ export const Header: React.FC<HeaderProps> = ({
               <span className="hidden sm:inline">{isSubscribing ? 'جاري التفعيل...' : 'تفعيل الإشعارات هنا'}</span>
             </button>
           ) : null}
-
-          {/* Test Push Button */}
-          <button
-            onClick={onTriggerTest}
-            title="تجربة إشعار تفاعلي فوري"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition"
-          >
-            <Send className="w-3.5 h-3.5 text-teal-400" />
-            <span className="hidden sm:inline">تجربة إشعار</span>
-          </button>
 
           <button title="راجع يومك" aria-label="راجع يومك" onClick={()=>window.dispatchEvent(new Event('daily-review'))}
             className="rounded-lg border border-teal-500/30 bg-teal-500/10 text-teal-300 p-2 hover:bg-teal-500/20">

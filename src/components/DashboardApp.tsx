@@ -181,24 +181,6 @@ export const DashboardApp: React.FC<DashboardAppProps> = ({ user, settings: init
     }
   };
 
-  const handleTriggerQuickTest = async () => {
-    try {
-      const res = await fetch('/api/push/test', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type: 'prayer' })
-      });
-      const data = await res.json();
-      if (res.ok) {
-        alert(data.message || 'تم إرسال إشعار تجريبي!');
-      } else {
-        alert(data.error || 'اتأكد إن الإشعارات مفعّلة وجرّب تاني.');
-      }
-    } catch (e: any) {
-      alert(e?.message);
-    }
-  };
-
   const isFullHeightHome = activeMainTab === 'prayers' && currentSubTab === 'times';
 
   return (
@@ -211,7 +193,6 @@ export const DashboardApp: React.FC<DashboardAppProps> = ({ user, settings: init
         onMainTabChange={handleMainTabChange}
         onSubTabChange={handleSubTabChange}
         onOpenSettings={() => setIsSettingsOpen(true)}
-        onTriggerTest={handleTriggerQuickTest}
       />
 
       <main className={`flex-1 max-w-6xl w-full mx-auto px-2.5 sm:px-6 py-2 sm:py-8 ${isFullHeightHome ? 'flex flex-col justify-start overflow-hidden' : ''}`}>
