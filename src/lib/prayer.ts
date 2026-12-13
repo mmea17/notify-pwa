@@ -6,6 +6,7 @@ export interface PrayerInfo {
   time: string; // ISO string
   timeFormatted: string; // e.g. "04:45 ص"
   timestamp: number;
+  focus?: import('./focus').Focus|null;
   delayReason?: string | null;
   status: 'pending' | 'prayed' | 'snoozed' | 'missed';
   preWarningTime: string;

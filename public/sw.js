@@ -126,7 +126,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // C. API GET Requests (/api/*)
-  if (url.pathname === '/api/review') return;
+  if (url.pathname === '/api/review' || url.pathname === '/api/prayers/focus') return;
   if (url.pathname.startsWith('/api/')) {
     event.respondWith(
       (async () => {

@@ -9,6 +9,7 @@ const bundle = await build({
   stdin: {
     contents: `
     export * from './src/lib/progress';
+    export * from './src/lib/focus';
     export * from './src/lib/review';
     export * from './src/lib/summaryTime';
     export * from './src/lib/prayer';
@@ -72,7 +73,7 @@ function setup(legacy = false) {
   if (legacy) {
     initial = schema
       .split('CREATE TABLE IF NOT EXISTS routine_changes')[0]
-      .replace(/^  (summary_\w+|eligible) .*\n/gm, '');
+      .replace(/^  (summary_\w+|eligible|focus_json) .*\n/gm, '');
   }
   sql.exec(initial);
   sql.exec(`INSERT INTO users(id,email,password_hash,salt,name) VALUES('u','test','','','Test');
@@ -84,6 +85,7 @@ function setup(legacy = false) {
       "INSERT INTO routines_log(id,user_id,routine_id,date,status) VALUES('old','u','r','2026-02-28','completed')",
     );
     sql.exec(migration);
+    sql.exec(readFileSync('migrations/0002_prayer_focus.sql', 'utf8'));
   }
   return {
     sql,
@@ -306,4 +308,58 @@ test('summary click focuses an existing app or opens the dated review', async ()
   assert.equal(messages[0].date, date);
   assert.equal(messages[0].type, 'daily-review');
   assert.equal(opened.length, 1);
+});
+
+test('purple keeps prayer streak, stops reminders and protects notes from summaries', async () => {
+  const db = setup(true),
+    env = { messages: [] };
+  const focus = { reasons: lib.reasons.slice(0, 2), note: 'private-reflection' };
+  await savePrayer(db, 'u', 'fajr', date, date, 'prayed', null);
+  await savePrayer(db, 'u', 'dhuhr', date, date, 'prayed', null, false, focus);
+  await savePrayer(db, 'u', 'asr', date, date, 'qadaa', 'travel');
+  await savePrayer(db, 'u', 'dhuhr', date, date, 'prayed', null, true);
+  const state = await progress(db, 'u', date, zone);
+  assert.equal(state.prayerRun.current, 3);
+  assert.deepEqual(state.runColors, { green: 1, purple: 1, yellow: 1 });
+  const snap = review(state, daily, zone, now);
+  assert.deepEqual(snap.items[1].focus, focus);
+  const msg = summaryMessage(snap);
+  assert.match(msg.body, /🟣 محتاج أحسّن 1/);
+  assert.ok(!JSON.stringify(msg).includes(focus.note));
+  await sendReminder(db, env, 'u', date, zone, 'post', { body: 'test', data: { prayer: 'dhuhr' } });
+  assert.equal(env.messages.length, 0);
+  const get = () => db.sql.prepare("SELECT * FROM prayers_log WHERE prayer='dhuhr'").get();
+  const old = get();
+  for (const status of ['qadaa', 'prayed', 'pending']) {
+    await savePrayer(db, 'u', 'dhuhr', date, offset(6), status, status === 'qadaa' ? 'travel' : null);
+    assert.equal(get().focus_json, null);
+    if (status !== 'pending') {
+      assert.equal(get().responded_at, old.responded_at);
+      assert.equal(get().eligible, 1);
+      assert.equal((await progress(db, 'u', date, zone)).prayerRun.current, 3);
+      await savePrayer(db, 'u', 'dhuhr', date, offset(6), 'prayed', null, false, focus);
+    }
+  }
+});
+test('focus rates use separate denominators and count each selected reason once', () => {
+  const rows = Array.from({ length: 150 }, (_, i) => ({
+    prayer: 'asr',
+    status: i < 140 ? 'prayed' : 'qadaa',
+    focus_json:
+      i >= 120 && i < 140
+        ? JSON.stringify({ reasons: [...lib.reasons.slice(0, 2), lib.reasons[0]], note: '' })
+        : null,
+  }));
+  const stats = lib.analyze(rows);
+  assert.equal(stats.timing.toFixed(1), '93.3');
+  assert.equal(stats.concentration.toFixed(1), '85.7');
+  assert.equal(stats.records.length, 20);
+  assert.deepEqual(
+    stats.causes.map((x) => x.count),
+    [20, 20],
+  );
+  assert.equal(stats.affected[0].count, 20);
+  assert.equal(lib.analyze([]).timing, null);
+  assert.equal(lib.analyze(rows.slice(140)).concentration, null);
+  assert.equal(lib.analyze([{ ...rows[0], focus_json: '{}' }]).purple, 1);
 });

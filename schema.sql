@@ -62,6 +62,7 @@ CREATE TABLE IF NOT EXISTS prayers_log (
   next_reminder_at TEXT,
   responded_at TEXT,
   delay_reason TEXT,
+  focus_json TEXT,
   UNIQUE(user_id, date, prayer)
 );
 

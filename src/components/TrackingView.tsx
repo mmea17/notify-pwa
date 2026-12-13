@@ -1,3 +1,5 @@
+import {type Focus,syncPrayerQueue} from '@/lib/focus';
+import {FocusInsights} from './FocusInsights';
 import React, { useState, useEffect } from 'react';
 import {
   Flame,
@@ -74,6 +76,7 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
     label: string;
     timeFormatted: string;
     status: 'prayed' | 'qadaa' | 'pending' | 'missed';
+    focus?:Focus|null;
     delayReason?: string | null;
   } | null>(null);
 
@@ -202,10 +205,12 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
     fetchHistory(currentYear, currentMonth);
     fetchQadaaList();
 
-    const onOnline = () => {
+    const onOnline = async () => {
+      await syncPrayerQueue();
       fetchHistory(currentYear, currentMonth);
       fetchQadaaList();
     };
+    if(navigator.onLine && localStorage.getItem('offline_prayer_actions')) void onOnline();
     window.addEventListener('online', onOnline);
     return () => window.removeEventListener('online', onOnline);
   }, [currentYear, currentMonth]);
@@ -239,12 +244,12 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
       label: meta.label,
       timeFormatted: pInfo?.timeFormatted || '',
       status: pInfo?.status || 'pending',
-      delayReason: pInfo?.delayReason || null
+      focus:pInfo?.focus, delayReason: pInfo?.delayReason || null
     });
   };
 
   // Save prayer status from modal (prayed, qadaa, pending)
-  const handleSavePrayerStatus = async (newStatus: 'prayed' | 'qadaa' | 'pending', delayReason?: string) => {
+  const handleSavePrayerStatus = async (newStatus: 'prayed' | 'qadaa' | 'pending', delayReason?: string,focus?:Focus) => {
     if (!selectedDateStr || !modalPrayer) return;
     const prayerKey = modalPrayer.key;
     setActionLoading(prayerKey);
@@ -262,7 +267,7 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
           [prayerKey]: {
             ...currentP,
             status: newStatus,
-            delayReason: delayReason || null
+            focus:focus||null, delayReason: delayReason || null
           }
         };
         const performedCount = Object.values(updatedPrayers).filter(
@@ -300,7 +305,7 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
         prayer: prayerKey,
         status: newStatus,
         date: selectedDateStr,
-        delayReason: delayReason || null,
+        focus:focus||null, delayReason: delayReason || null,
         timestamp: Date.now()
       });
       localStorage.setItem('offline_prayer_actions', JSON.stringify(filtered));
@@ -313,6 +318,7 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
         const parsed = JSON.parse(dayCache);
         if (parsed?.prayers?.[prayerKey]) {
           parsed.prayers[prayerKey].status = newStatus;
+          parsed.prayers[prayerKey].focus=focus||null;
           parsed.prayers[prayerKey].delayReason = delayReason || null;
           localStorage.setItem('cached_prayers_' + selectedDateStr, JSON.stringify(parsed));
         }
@@ -326,17 +332,7 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
     }
 
     try {
-      const res = await fetch('/api/prayers/today', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          prayer: prayerKey,
-          status: newStatus,
-          date: selectedDateStr,
-          delay_reason: delayReason
-        })
-      });
-      if (res.ok) {
+      if(await syncPrayerQueue()){
         fetchHistory(currentYear, currentMonth);
         fetchQadaaList();
       }
@@ -398,6 +394,14 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
             </h2>
 
             <p className="text-xs sm:text-sm text-slate-300 max-w-xl">
+              {currentStreak>0 && data?.runColors && <span className="block my-3 leading-6 text-slate-100">
+                <span className="flex overflow-hidden h-2 rounded-full mb-2" aria-hidden="true">
+                  <span className="bg-emerald-400" style={{flex:data.runColors.green}}/>
+                  <span className="bg-violet-400" style={{flex:data.runColors.purple}}/>
+                  <span className="bg-amber-400" style={{flex:data.runColors.yellow}}/>
+                </span>
+                🟢 بتركيز {data.runColors.green} · 🟣 محتاج أحسّن {data.runColors.purple} · 🟡 قضاء {data.runColors.yellow}
+              </span>}
               كل فرض بتسجّله بيحسب، سواء في وقته أو قضاء.
             </p>
           </div>
@@ -422,13 +426,13 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
         {/* Left/Main Column: Calendar Grid (7 cols) */}
         <div className="lg:col-span-8 bg-slate-900/50 border border-slate-800/80 rounded-3xl p-5 sm:p-6 backdrop-blur-sm">
           {/* Calendar Header with Month Selector */}
-          <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-800">
+          <div className="flex flex-col sm:flex-row gap-3 items-center justify-between mb-6 pb-4 border-b border-slate-800">
             <div className="flex items-center gap-2">
               <CalendarIcon className="w-5 h-5 text-emerald-400" />
               <h3 className="text-lg sm:text-xl font-bold text-white">صلواتك خلال الشهر</h3>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 sm:gap-2">
               <button
                 onClick={() => changeMonth(-1)}
                 title="الشهر السابق"
@@ -437,7 +441,7 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
                 <ChevronRight className="w-4 h-4" />
               </button>
 
-              <span className="text-xs sm:text-sm font-bold text-white px-3 py-1 rounded-xl bg-slate-950/80 border border-slate-800 min-w-[120px] text-center">
+              <span className="text-xs sm:text-sm font-bold text-white px-3 py-1 rounded-xl bg-slate-950/80 border border-slate-800 min-w-[96px] sm:min-w-[120px] text-center">
                 {monthTitle || `${currentYear}-${currentMonth}`}
               </span>
 
@@ -518,8 +522,9 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
                       return (
                         <span
                           key={k}
+                          title={PRAYER_META[k].label+(p.focus?' · محتاج أحسّن':'')}
                           className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full ${
-                            p.status === 'prayed'
+                            p.focus?'bg-violet-400':p.status === 'prayed'
                               ? 'bg-emerald-400 shadow-sm shadow-emerald-400/50'
                               : p.status === 'qadaa'
                               ? 'bg-amber-400 shadow-sm shadow-amber-400/50'
@@ -559,7 +564,7 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
           <div className="mt-6 pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-400">
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400/50" />
-              <span>في وقتها ✅</span>
+              <span>في وقتها ✅</span><span className="text-violet-300">🟣 محتاج أحسّن</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-sm shadow-amber-400/50" />
@@ -596,6 +601,7 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
                 const meta = PRAYER_META[pKey];
                 const Icon = meta.icon;
                 const pInfo = selectedDay?.prayers?.[pKey];
+                const isPurple=!!pInfo?.focus;
                 const isPrayed = pInfo?.status === 'prayed';
                 const isQadaa = pInfo?.status === 'qadaa';
                 const isMissed = pInfo?.status === 'missed';
@@ -605,7 +611,7 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
                   <div
                     key={pKey}
                     className={`p-3 rounded-2xl border transition-all flex flex-col gap-2 ${
-                      isPrayed
+                      isPurple ? 'bg-violet-500/15 text-violet-200 border-violet-400/50' : isPrayed
                         ? 'bg-emerald-950/30 border-emerald-500/40'
                         : isQadaa
                         ? 'bg-amber-950/20 border-amber-500/40 shadow-sm shadow-amber-500/5'
@@ -617,7 +623,7 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3">
                         <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                          isPrayed
+                          isPurple ? 'bg-violet-500/15 text-violet-200 border-violet-400/50' : isPrayed
                             ? 'bg-emerald-500/20 text-emerald-300'
                             : isQadaa
                             ? 'bg-amber-500/20 text-amber-300'
@@ -635,7 +641,7 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
 
                       {/* Status Badge & Action Button */}
                       <div className="flex items-center gap-2">
-                        {isPrayed ? (
+                        {isPurple ? <button onClick={()=>handleOpenModal(pKey,pInfo)} className="bg-violet-500/20 text-violet-200 rounded-xl text-xs px-2 py-2">🟣 محتاج أحسّن</button>:isPrayed ? (
                           <button
                             onClick={() => handleOpenModal(pKey, pInfo)}
                             disabled={isLoading}
@@ -699,6 +705,7 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
       </div>
 
       {/* ======================================================== */}
+      <FocusInsights today={todayStr} revision={data} onChanged={()=>{fetchHistory(currentYear,currentMonth);fetchQadaaList()}}/>
       {/* 4. الصلوات اللي قضيتها (المحاسبة الذاتية) */}
       {/* ======================================================== */}
       <div className="bg-slate-900/60 border border-slate-800 rounded-3xl p-5 sm:p-6 backdrop-blur-sm shadow-xl space-y-4">
@@ -897,7 +904,7 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
           prayerName={modalPrayer.label}
           prayerTime={modalPrayer.timeFormatted}
           currentStatus={modalPrayer.status}
-          currentDelayReason={modalPrayer.delayReason}
+          focus={modalPrayer.focus} currentDelayReason={modalPrayer.delayReason}
           onSave={handleSavePrayerStatus}
           loading={!!actionLoading}
         />

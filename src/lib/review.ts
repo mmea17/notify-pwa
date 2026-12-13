@@ -1,3 +1,4 @@
+import {parseFocus,counts} from './focus';
 import { dayNumber, prayers, progress } from './progress';
 import { clock, minuteAt, parseTime } from './summaryTime';
 import type { DayPrayers, PrayerInfo } from './prayer';
@@ -15,6 +16,7 @@ export function review(state: Progress, daily: DayPrayers, zone: string, now: nu
       time: p.timeFormatted,
       upcoming: !entry && now < p.timestamp,
       status: entry?.status || 'pending',
+      focus:parseFocus(entry?.focus_json),
       reason: entry?.reason || '',
       streak: state.stats[id].current,
     };
@@ -38,7 +40,7 @@ export function review(state: Progress, daily: DayPrayers, zone: string, now: nu
       time: clock(start),
       upcoming: !entry && !overnight && isToday && minute < start,
       status: entry?.status || 'pending',
-      reason: '',
+      focus:null, reason: '',
       streak: state.stats[w.id].current,
     });
   }
@@ -67,7 +69,7 @@ export function summaryMessage(view: ReturnType<typeof review>) {
         ? 'خد دقيقة وراجع يومك 🌙'
         : 'يلا نراجع يومك سوا 🌙';
   const lines: string[] = [];
-  if (complete) lines.push('كل اللي عليك النهارده اتسجّل. ربنا يتقبّل منك!');
+  if (complete) lines.push('كل اللي عليك النهارده اتسجّل!');
   if (!done)
     lines.push(
       gap
@@ -88,6 +90,11 @@ export function summaryMessage(view: ReturnType<typeof review>) {
   );
   if (missing.length) lines.push('لسه من غير تسجيل: ' + missing.map((i) => i.name).join('، '));
   if (later.length) lines.push('لسه جاية: ' + later.map((i) => i.name + ' ' + i.time).join('، '));
+  const {green,purple,yellow}=counts(items.filter(i=>i.kind==='prayer'));
+  if(green+purple+yellow){
+    lines.unshift('🟢 بتركيز '+green+' · 🟣 محتاج أحسّن '+purple+' · 🟡 قضاء '+yellow,
+      purple?'خد نفس وادّي نفسك وقت تهدى قبل الصلاة الجاية 🤲':'ربنا يتقبّل منك ويثبّتك 🤲');
+  }
   const body = lines.join('\n');
   return { title, body: body.length > 400 ? body.slice(0, 395) + '…' : body };
 }

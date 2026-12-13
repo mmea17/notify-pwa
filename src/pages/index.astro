@@ -1,4 +1,5 @@
 ---
+import {parseFocus} from '@/lib/focus';
 import Layout from '@/layouts/Layout.astro';
 import { DashboardApp } from '@/components/DashboardApp';
 import { getDB } from '@/lib/db';
@@ -31,18 +32,21 @@ const calculatedPrayers = calculateDailyPrayers(
 // Load today's actual prayer statuses from D1
 try {
   const logs = await db.prepare(
-    'SELECT prayer, status FROM prayers_log WHERE user_id = ? AND date = ?'
+    'SELECT prayer, status, focus_json, delay_reason FROM prayers_log WHERE user_id = ? AND date = ?'
   ).bind(session.user.id, todayStr).all();
 
   if (logs.results) {
     const logMap = new Map();
     for (const row of logs.results) {
-      logMap.set(row.prayer, row.status);
+      logMap.set(row.prayer, row);
     }
     const prayerKeys = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
     for (const key of prayerKeys) {
       if (logMap.has(key)) {
-        calculatedPrayers[key].status = logMap.get(key) as any;
+        const row=logMap.get(key);
+        calculatedPrayers[key].status=row.status;
+        calculatedPrayers[key].focus=parseFocus(row.focus_json);
+        calculatedPrayers[key].delayReason=row.delay_reason;
       }
     }
   }

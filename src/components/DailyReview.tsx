@@ -71,7 +71,7 @@ export function DailyReview({ onSaved }: { onSaved: () => void }) {
     return () => controller.abort();
   }, [target, version]);
 
-  async function save(item: Item, status: string, delay_reason?: string) {
+  async function save(item: Item, status: string, delay_reason?: string, focus?:import('@/lib/focus').Focus) {
     if (!view || saving) return;
     setSaving(true);
     setError('');
@@ -83,7 +83,7 @@ export function DailyReview({ onSaved }: { onSaved: () => void }) {
         body: JSON.stringify({
           date: view.date,
           status,
-          delay_reason,
+          delay_reason, focus,
           ...(prayer ? { prayer: item.id } : { routine_id: item.id }),
         }),
       });
@@ -229,13 +229,13 @@ export function DailyReview({ onSaved }: { onSaved: () => void }) {
                               aria-label={item.name + (done ? ' · تعديل التسجيل' : ' · تسجيل')}
                               className={
                                 'shrink-0 flex gap-1 items-center px-3 py-2 rounded-xl text-xs font-bold ' +
-                                (done ? 'bg-teal-500/10 text-teal-300' : 'bg-slate-700 text-white')
+                                (item.focus?'bg-violet-500/20 text-violet-200':item.status==='qadaa'?'bg-amber-500/20 text-amber-200':done ? 'bg-teal-500/10 text-teal-300' : 'bg-slate-700 text-white')
                               }
                             >
                               {done ? (
                                 <>
                                   <Check size={14} />
-                                  {item.status === 'qadaa' ? 'قضاء' : 'اتسجّلت'}
+                                  {item.focus?'محتاج أحسّن':item.status === 'qadaa' ? 'قضاء' : 'اتسجّلت'}
                                   {kind !== 'prayer' && <RotateCcw size={12} />}
                                 </>
                               ) : kind === 'prayer' ? (
@@ -264,9 +264,10 @@ export function DailyReview({ onSaved }: { onSaved: () => void }) {
           prayerName={selected.name}
           prayerTime={selected.time}
           currentStatus={selected.status as 'pending' | 'prayed' | 'qadaa'}
+          focus={selected.focus}
           currentDelayReason={selected.reason}
           loading={saving}
-          onSave={(status, reason) => save(selected, status, reason)}
+          onSave={(status, reason, focus) => save(selected, status, reason,focus)}
         />
       )}
     </dialog>

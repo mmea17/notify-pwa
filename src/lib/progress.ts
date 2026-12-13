@@ -1,3 +1,4 @@
+import {counts,type Focus} from './focus';
 import { getLocalDateString } from './prayer';
 
 export const prayers = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
@@ -61,14 +62,15 @@ export function savePrayer(
   status: string,
   reason: string | null,
   fromPush = false,
+  focus?: Focus | null,
 ) {
   return db
     .prepare(
       `
-    INSERT INTO prayers_log(id,user_id,date,prayer,status,scheduled_time,responded_at,delay_reason,eligible)
-    VALUES(?,?,?,?,?,CURRENT_TIMESTAMP,CASE WHEN ? != 'pending' THEN CURRENT_TIMESTAMP END,?,?)
+    INSERT INTO prayers_log(id,user_id,date,prayer,status,scheduled_time,responded_at,delay_reason,eligible,focus_json)
+    VALUES(?,?,?,?,?,CURRENT_TIMESTAMP,CASE WHEN ? != 'pending' THEN CURRENT_TIMESTAMP END,?,?,?)
     ON CONFLICT(user_id,date,prayer) DO UPDATE SET
-      status=excluded.status, delay_reason=excluded.delay_reason, next_reminder_at=NULL,
+      status=excluded.status, focus_json=excluded.focus_json, delay_reason=excluded.delay_reason, next_reminder_at=NULL,
       responded_at=CASE WHEN prayers_log.status IN ('prayed','qadaa') AND excluded.status!='pending'
         THEN prayers_log.responded_at ELSE excluded.responded_at END,
       eligible=CASE WHEN prayers_log.status IN ('prayed','qadaa') THEN prayers_log.eligible ELSE excluded.eligible END
@@ -84,6 +86,7 @@ export function savePrayer(
       status,
       reason,
       +(dayNumber(today) - dayNumber(date) <= 3),
+      status==='prayed' && focus ? JSON.stringify(focus) : null,
       +fromPush,
     )
     .run();
@@ -128,6 +131,7 @@ type Entry = {
   eligible: number;
   at_time: string | null;
   reason: string | null;
+  focus_json:string|null;
 };
 export function buildProgress(
   entries: Entry[],
@@ -198,7 +202,13 @@ export function buildProgress(
   // A pending prayer today only creates a gap when a later one is recorded or the day closes.
   const prayerRun = series(sequence, Math.max(today * 5 - 1, ...sequence.filter((n) => n >= today * 5)));
   if (prayerRun.last < today * 5 - 1) prayerRun.current = 0;
+  const runColors=counts(entries.filter(row=>{
+    const i=prayers.indexOf(row.item);
+    const position=dayNumber(row.date)*5+i;
+    return row.eligible && i>=0 && position<=prayerRun.last && position>prayerRun.last-prayerRun.current;
+  }).map(row=>({status:row.status,focus:row.focus_json})));
   return {
+    runColors,
     items,
     stats,
     active,
@@ -214,9 +224,9 @@ export async function progress(db: D1Database, user: string, date: string, zone:
   const [logs, windows, events] = await db.batch([
     db
       .prepare(
-        `SELECT date,prayer item,status,eligible,responded_at at_time,delay_reason reason
+        `SELECT date,prayer item,status,eligible,responded_at at_time,delay_reason reason,focus_json
       FROM prayers_log WHERE user_id=? AND date<=? AND status IN ('prayed','qadaa')
-      UNION ALL SELECT date,routine_id,status,eligible,completed_at,NULL FROM routines_log
+      UNION ALL SELECT date,routine_id,status,eligible,completed_at,NULL,NULL FROM routines_log
       WHERE user_id=? AND date<=? AND status='completed'`,
       )
       .bind(user, date, user, date),

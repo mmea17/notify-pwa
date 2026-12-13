@@ -1,3 +1,4 @@
+import {parseFocus} from '@/lib/focus';
 import { progress } from '@/lib/progress';
 import type { APIRoute } from 'astro';
 import { getDB } from '@/lib/db';
@@ -44,7 +45,7 @@ export const GET: APIRoute = async (context) => {
 
     // 1. Fetch user's prayer logs for this month
     const monthLogsResult = await db.prepare(`
-      SELECT date, prayer, status, scheduled_time, responded_at, delay_reason
+      SELECT date, prayer, status, scheduled_time, responded_at, delay_reason, focus_json
       FROM prayers_log
       WHERE user_id = ? AND date >= ? AND date <= ?
     `).bind(userId, monthStartStr, monthEndStr).all();
@@ -114,6 +115,7 @@ export const GET: APIRoute = async (context) => {
           time: pInfo.time,
           timeFormatted: pInfo.timeFormatted,
           status: computedStatus,
+          focus:parseFocus(log?.focus_json),
           delayReason: log?.delay_reason || null,
           respondedAt: log?.responded_at || null
         };
@@ -163,6 +165,7 @@ export const GET: APIRoute = async (context) => {
       daysInMonth,
       todayStr,
       activity: result.general,
+      runColors:result.runColors,
       currentStreak: currentGlobalStreak,
       maxStreak,
       prayerStreaks,

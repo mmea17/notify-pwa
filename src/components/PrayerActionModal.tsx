@@ -1,3 +1,4 @@
+import {type Focus,reasons} from '@/lib/focus';
 import React, { useState, useEffect } from 'react';
 import {
   X,
@@ -17,7 +18,8 @@ interface PrayerActionModalProps {
   prayerTime: string;
   currentStatus: 'prayed' | 'qadaa' | 'pending' | 'missed';
   currentDelayReason?: string | null;
-  onSave: (status: 'prayed' | 'qadaa' | 'pending', delayReason?: string) => Promise<void>;
+  focus?: Focus|null;
+  onSave: (status: 'prayed' | 'qadaa' | 'pending', delayReason?: string, focus?:Focus) => Promise<void>;
   loading?: boolean;
 }
 
@@ -37,10 +39,11 @@ export const PrayerActionModal: React.FC<PrayerActionModalProps> = ({
   prayerTime,
   currentStatus,
   currentDelayReason,
-  onSave,
+  focus, onSave,
   loading = false
 }) => {
-  const [selectedMode, setSelectedMode] = useState<'ontime' | 'qadaa' | null>(null);
+  const [selectedMode, setSelectedMode] = useState<'ontime' | 'focus' | 'qadaa' | null>(null);
+  const [draft,setDraft]=useState<Focus>(focus || {reasons:[],note:''});
   const [reasonText, setReasonText] = useState('');
 
   useEffect(() => {
@@ -49,7 +52,7 @@ export const PrayerActionModal: React.FC<PrayerActionModalProps> = ({
         setSelectedMode('qadaa');
         setReasonText(currentDelayReason || '');
       } else if (currentStatus === 'prayed') {
-        setSelectedMode('ontime');
+        setSelectedMode(focus?'focus':'ontime');
         setReasonText('');
       } else {
         setSelectedMode(null);
@@ -120,13 +123,13 @@ export const PrayerActionModal: React.FC<PrayerActionModalProps> = ({
           {isCompleted && (
             <div
               className={`p-3 rounded-2xl border text-xs flex items-center justify-between gap-2 ${
-                currentStatus === 'prayed'
+                focus?'bg-violet-500/10 text-violet-200 border-violet-400/40':currentStatus === 'prayed'
                   ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
                   : 'bg-amber-500/10 border-amber-500/30 text-amber-300'
               }`}
             >
               <div className="flex items-center gap-2 font-bold">
-                {currentStatus === 'prayed' ? (
+                {focus?<span>🟣 صلّيتها ومحتاج أحسّن</span>:currentStatus === 'prayed' ? (
                   <>
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                     <span>مُسجلة حالياً: في وقتها ✅</span>
@@ -153,12 +156,12 @@ export const PrayerActionModal: React.FC<PrayerActionModalProps> = ({
           {/* Prompt Question */}
           <div className="text-center sm:text-right">
             <span className="text-xs sm:text-sm font-bold text-slate-200">
-              صلّيتها إمتى؟
+              صلّيتها إزاي؟
             </span>
           </div>
 
           {/* Mode Choice Buttons */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 gap-2.5">
             {/* Button 1: On-Time (حاضر في وقتها) */}
             <button
               type="button"
@@ -178,10 +181,29 @@ export const PrayerActionModal: React.FC<PrayerActionModalProps> = ({
                 <Check className="w-4 h-4 text-emerald-400" />
               </div>
               <p className="text-[11px] text-slate-400 leading-snug">
-                قبل ما وقت الصلاة يخلص
+                في وقتها وبتركيز
               </p>
             </button>
 
+            <button type="button" disabled={loading} aria-pressed={selectedMode==='focus'} onClick={()=>setSelectedMode('focus')}
+              className="p-3.5 text-right rounded-2xl border border-violet-400/40 bg-violet-500/10 text-violet-200 aria-pressed:ring-1 ring-violet-400">
+              <strong className="block text-sm">🟣 صلّيتها ومحتاج أحسّن</strong>
+              <span className="text-xs">في وقتها، بس سرحت أو استعجلت</span>
+            </button>
+            {selectedMode==='focus' && <fieldset className="space-y-3 rounded-xl p-3 bg-violet-950/30">
+              <legend className="text-xs text-violet-200">إيه اللي أثّر على تركيزك؟ (اختياري)</legend>
+              <div className="flex flex-wrap gap-2">{reasons.map(r=>{
+                const checked=draft.reasons.includes(r);
+                return <button type="button" key={r} aria-pressed={checked}
+                 className="text-xs rounded-full py-2 px-3 bg-slate-800 text-slate-200 aria-pressed:bg-violet-600 aria-pressed:text-white"
+                 onClick={()=>setDraft({...draft,reasons:checked?draft.reasons.filter(x=>x!==r):[...draft.reasons,r]})}>
+                 {checked?'✓ ':''}{r}</button>
+              })}</div>
+              <textarea aria-label="ملاحظة عن التركيز" placeholder="ملاحظة لنفسك (اختياري)" maxLength={500}
+               className="w-full rounded-xl p-3 text-sm bg-slate-950 text-white" value={draft.note} onChange={e=>setDraft({...draft,note:e.target.value})}/>
+              <button type="button" disabled={loading} className="w-full bg-violet-600 text-white font-bold rounded-xl py-3 text-sm"
+                onClick={()=>onSave('prayed',undefined,draft)}>حفظ الصلاة</button>
+            </fieldset>}
             {/* Button 2: Qadaa (قضاء بعد خروج وقتها) */}
             <button
               type="button"

@@ -1,3 +1,4 @@
+import {parseFocus,normalizeFocus} from '@/lib/focus';
 import { prayers, validDay, savePrayer } from '@/lib/progress';
 import type { APIRoute } from 'astro';
 import { getDB } from '@/lib/db';
@@ -63,7 +64,7 @@ export const GET: APIRoute = async (context) => {
 
     // Retrieve selected date's status from D1 for this user
     const logs = await db.prepare(
-      'SELECT prayer, status, responded_at, next_reminder_at, delay_reason FROM prayers_log WHERE user_id = ? AND date = ?'
+      'SELECT prayer, status, responded_at, next_reminder_at, delay_reason, focus_json FROM prayers_log WHERE user_id = ? AND date = ?'
     ).bind(session.user.id, targetDateStr).all();
 
     const logMap = new Map();
@@ -78,6 +79,7 @@ export const GET: APIRoute = async (context) => {
       const logged = logMap.get(key);
       if (logged) {
         prayers[key].status = logged.status as any;
+        prayers[key].focus=parseFocus(logged.focus_json as string);
         prayers[key].delayReason = logged.delay_reason || null;
       } else {
         prayers[key].status = 'pending';
@@ -129,7 +131,7 @@ export const POST: APIRoute = async (context) => {
     if (!prayers.includes(prayer) || !validDay(targetDateStr,todayStr) ||
         !['prayed','qadaa','pending'].includes(status || 'prayed')) return new Response(null,{status:400});
     await savePrayer(db, session.user.id, prayer, targetDateStr,todayStr,status || 'prayed',
-      status === 'qadaa' ? delay_reason?.trim() || null : null);
+      status === 'qadaa' ? delay_reason?.trim() || null : null,false,normalizeFocus(body.focus));
 
     return new Response(JSON.stringify({
       success: true,

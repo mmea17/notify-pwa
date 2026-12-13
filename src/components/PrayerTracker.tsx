@@ -1,3 +1,4 @@
+import {type Focus,syncPrayerQueue} from '@/lib/focus';
 import React, { useState, useEffect } from 'react';
 import {
   Clock,
@@ -33,6 +34,7 @@ export const PrayerTracker: React.FC<PrayerTrackerProps> = ({ initialPrayers }) 
     label: string;
     timeFormatted: string;
     status: 'prayed' | 'qadaa' | 'pending' | 'missed';
+    focus?:Focus|null;
     delayReason?: string | null;
   } | null>(null);
 
@@ -69,11 +71,11 @@ export const PrayerTracker: React.FC<PrayerTrackerProps> = ({ initialPrayers }) 
   };
 
   // Queue offline prayer toggle to localStorage
-  const queueOfflinePrayerAction = (prayer: string, status: string, date: string, delayReason?: string) => {
+  const queueOfflinePrayerAction = (prayer: string, status: string, date: string, delayReason?: string,focus?:Focus) => {
     try {
       const queue = JSON.parse(localStorage.getItem('offline_prayer_actions') || '[]');
       const filtered = queue.filter((item: any) => !(item.prayer === prayer && item.date === date));
-      filtered.push({ prayer, status, date, delayReason: delayReason || null, timestamp: Date.now() });
+      filtered.push({ prayer, status, date, focus:focus||null, delayReason: delayReason || null, timestamp: Date.now() });
       localStorage.setItem('offline_prayer_actions', JSON.stringify(filtered));
       setHasOfflineQueue(true);
     } catch (e) {}
@@ -82,24 +84,7 @@ export const PrayerTracker: React.FC<PrayerTrackerProps> = ({ initialPrayers }) 
   // Sync queued offline prayer actions with Cloudflare D1
   const flushOfflineQueue = async () => {
     try {
-      const rawQueue = localStorage.getItem('offline_prayer_actions');
-      if (!rawQueue) return;
-      const queue = JSON.parse(rawQueue);
-      if (!Array.isArray(queue) || queue.length === 0) return;
-
-      for (const item of queue) {
-        await fetch('/api/prayers/today', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            prayer: item.prayer,
-            status: item.status,
-            date: item.date,
-            delay_reason: item.delayReason
-          })
-        });
-      }
-      localStorage.removeItem('offline_prayer_actions');
+      if(!localStorage.getItem('offline_prayer_actions') || !await syncPrayerQueue()) return;
       setHasOfflineQueue(false);
       fetchPrayers(selectedDate);
     } catch (e) {
@@ -190,6 +175,7 @@ export const PrayerTracker: React.FC<PrayerTrackerProps> = ({ initialPrayers }) 
         for (const a of dateActions) {
           if (calculated[a.prayer as 'fajr']) {
             calculated[a.prayer as 'fajr'].status = a.status;
+            calculated[a.prayer as 'fajr'].focus=a.focus;
             calculated[a.prayer as 'fajr'].delayReason = a.delayReason || null;
           }
         }
@@ -282,12 +268,12 @@ export const PrayerTracker: React.FC<PrayerTrackerProps> = ({ initialPrayers }) 
       label: item.label,
       timeFormatted: item.info?.timeFormatted || '',
       status: item.info?.status || 'pending',
-      delayReason: item.info?.delayReason || null
+      focus:item.info?.focus, delayReason: item.info?.delayReason || null
     });
   };
 
   // Save prayer status (prayed, qadaa, pending)
-  const handleSavePrayerStatus = async (newStatus: 'prayed' | 'qadaa' | 'pending', delayReason?: string) => {
+  const handleSavePrayerStatus = async (newStatus: 'prayed' | 'qadaa' | 'pending', delayReason?: string,focus?:Focus) => {
     if (!modalPrayer) return;
     const prayerKey = modalPrayer.key;
     const targetDate = data?.selectedDateStr || selectedDate || data?.todayStr;
@@ -302,7 +288,7 @@ export const PrayerTracker: React.FC<PrayerTrackerProps> = ({ initialPrayers }) 
           [prayerKey]: {
             ...prev.prayers[prayerKey],
             status: newStatus,
-            delayReason: delayReason || null
+            focus:focus||null, delayReason: delayReason || null
           }
         }
       };
@@ -317,7 +303,7 @@ export const PrayerTracker: React.FC<PrayerTrackerProps> = ({ initialPrayers }) 
           [prayerKey]: {
             ...data?.prayers?.[prayerKey],
             status: newStatus,
-            delayReason: delayReason || null
+            focus:focus||null, delayReason: delayReason || null
           }
         }
       };
@@ -330,7 +316,7 @@ export const PrayerTracker: React.FC<PrayerTrackerProps> = ({ initialPrayers }) 
 
     // If device is offline, queue action locally and skip network
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
-      queueOfflinePrayerAction(prayerKey, newStatus, targetDate, delayReason);
+      queueOfflinePrayerAction(prayerKey, newStatus, targetDate, delayReason,focus);
       setActionLoading(null);
       return;
     }
@@ -343,15 +329,15 @@ export const PrayerTracker: React.FC<PrayerTrackerProps> = ({ initialPrayers }) 
           prayer: prayerKey,
           status: newStatus,
           date: targetDate,
-          delay_reason: delayReason
+          focus:focus||null, delay_reason: delayReason
         })
       });
       if (!res.ok) {
-        queueOfflinePrayerAction(prayerKey, newStatus, targetDate, delayReason);
+        queueOfflinePrayerAction(prayerKey, newStatus, targetDate, delayReason,focus);
       }
     } catch (e) {
       console.warn('Network error toggling prayer, queued for sync:', e);
-      queueOfflinePrayerAction(prayerKey, newStatus, targetDate, delayReason);
+      queueOfflinePrayerAction(prayerKey, newStatus, targetDate, delayReason,focus);
     } finally {
       setActionLoading(null);
     }
@@ -488,6 +474,7 @@ export const PrayerTracker: React.FC<PrayerTrackerProps> = ({ initialPrayers }) 
           const Icon = item.icon;
           const isSunrise = item.isSunrise;
           const status = item.info?.status;
+          const isPurple=!!item.info?.focus;
           const isPrayed = status === 'prayed';
           const isQadaa = status === 'qadaa';
           const isNext = isNextTomorrow
@@ -498,7 +485,7 @@ export const PrayerTracker: React.FC<PrayerTrackerProps> = ({ initialPrayers }) 
             <div
               key={item.key}
               className={`w-full rounded-xl sm:rounded-2xl px-3 sm:px-4 py-2.5 sm:py-3 border transition-all grid grid-cols-[1.25fr_75px_0.75fr] items-center ${
-                isPrayed
+                isPurple ? 'bg-violet-500/15 text-violet-200 border-violet-400/50' : isPrayed
                   ? 'bg-emerald-950/20 border-emerald-500/40 shadow-sm'
                   : isQadaa
                   ? 'bg-amber-950/20 border-amber-500/40 shadow-sm shadow-amber-500/5'
@@ -511,7 +498,7 @@ export const PrayerTracker: React.FC<PrayerTrackerProps> = ({ initialPrayers }) 
               <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
                 <div
                   className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center shrink-0 ${
-                    isPrayed
+                    isPurple ? 'bg-violet-500/15 text-violet-200 border-violet-400/50' : isPrayed
                       ? 'bg-emerald-500/20 text-emerald-300'
                       : isQadaa
                       ? 'bg-amber-500/20 text-amber-300'
@@ -553,7 +540,7 @@ export const PrayerTracker: React.FC<PrayerTrackerProps> = ({ initialPrayers }) 
                     onClick={() => handleOpenModal(item.key, item)}
                     disabled={actionLoading === item.key}
                     className={`px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1 active:scale-95 whitespace-nowrap min-w-[56px] ${
-                      isPrayed
+                      isPurple ? 'bg-violet-500/15 text-violet-200 border-violet-400/50' : isPrayed
                         ? 'bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 border border-emerald-500/40 shadow-sm'
                         : isQadaa
                         ? 'bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 border border-amber-500/40 shadow-sm shadow-amber-500/10'
@@ -562,7 +549,7 @@ export const PrayerTracker: React.FC<PrayerTrackerProps> = ({ initialPrayers }) 
                   >
                     {actionLoading === item.key ? (
                       <span className="animate-spin text-xs">⏳</span>
-                    ) : isPrayed ? (
+                    ) : isPurple ? <span>محتاج أحسّن</span> : isPrayed ? (
                       <>
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                         <span>في وقتها</span>
@@ -591,7 +578,7 @@ export const PrayerTracker: React.FC<PrayerTrackerProps> = ({ initialPrayers }) 
           prayerName={modalPrayer.label}
           prayerTime={modalPrayer.timeFormatted}
           currentStatus={modalPrayer.status}
-          currentDelayReason={modalPrayer.delayReason}
+          focus={modalPrayer.focus} currentDelayReason={modalPrayer.delayReason}
           onSave={handleSavePrayerStatus}
           loading={!!actionLoading}
         />
