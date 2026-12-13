@@ -18,8 +18,8 @@ export const POST: APIRoute = async (context) => {
     let payload;
     if (testType === 'prayer') {
       payload = {
-        title: '🕌 حان موعد صلاة العصر',
-        body: 'الله أكبر، حي على الصلاة! هل أديت الفريضة؟',
+        title: '🕌 تجربة تذكير العصر',
+        body: 'كده التذكير وصلك! وقت الصلاة هتقدر تسجّلها أو تأجّل التذكير من هنا.',
         icon: '/icons/icon-192.png',
         badge: '/icons/icon-192.png',
         data: {
@@ -30,13 +30,13 @@ export const POST: APIRoute = async (context) => {
         },
         actions: [
           { action: 'prayed', title: 'صليت ✅' },
-          { action: 'snooze_15', title: 'لسة (ذكرني بعد ربع ساعة) ⏰' }
+          { action: 'snooze_15', title: 'فكّرني بعد ١٥ د ⏰' }
         ]
       };
     } else {
       payload = {
-        title: '🎯 وقفة تركيز ووعي',
-        body: 'هل أنت متوقف على هدفك الحالي؟ خذ رشفة ماء واطرد المشتتات.',
+        title: '🎯 جرّب تذكير التركيز',
+        body: 'خد نفس، واشرب شوية ميّه. جاهز تكمّل الخطوة اللي بدأت فيها؟',
         icon: '/icons/icon-192.png',
         badge: '/icons/icon-192.png',
         data: {
@@ -44,8 +44,8 @@ export const POST: APIRoute = async (context) => {
           url: '/'
         },
         actions: [
-          { action: 'focused', title: 'مستمر بتركيز 💪' },
-          { action: 'done', title: 'أنجزت الهدف 🎉' }
+          { action: 'focused', title: 'مركّز 💪' },
+          { action: 'done', title: 'أنجزت 🎉' }
         ]
       };
     }
@@ -54,7 +54,7 @@ export const POST: APIRoute = async (context) => {
 
     if (result.total === 0) {
       return new Response(JSON.stringify({
-        error: 'لم يتم العثور على أجهزة مفعلة لهذا الحساب. يرجى الضغط على زر "تفعيل الإشعارات على هذا الجهاز" أولاً.'
+        error: 'فعّل الإشعارات على جهازك الأول، وبعدها جرّب تبعت لنفسك تذكير.'
       }), {
         status: 400,
         headers: { 'Content-Type': 'application/json' }
@@ -63,7 +63,7 @@ export const POST: APIRoute = async (context) => {
 
     return new Response(JSON.stringify({
       success: true,
-      message: `تم إرسال إشعار تجريبي إلى ${result.sent} من أصل ${result.total} جهاز بنجاح!`
+      message: `بعتنا الإشعار التجريبي لـ ${result.sent} من ${result.total} جهاز.`
     }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' }

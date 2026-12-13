@@ -44,14 +44,14 @@ export async function getSubscriptionStatus(): Promise<{
 
 export async function subscribeUserToPush(deviceName?: string): Promise<{ success: boolean; message?: string; error?: string }> {
   if (!isPushSupported()) {
-    return { success: false, error: 'متصفحك لا يدعم إشعارات الويب أو تحتاج لتثبيت التطبيق على الشاشة الرئيسية (PWA) أولاً.' };
+    return { success: false, error: 'جرّب تضيف «تذكير» للشاشة الرئيسية وتفتحه منها، أو استخدم متصفح بيدعم الإشعارات.' };
   }
 
   try {
     // 1. Request Notification Permission
     const permission = await Notification.requestPermission();
     if (permission !== 'granted') {
-      return { success: false, error: 'تم رفض إذن الإشعارات من إعدادات المتصفح. يرجى السماح بالإشعارات من قفل شريط العنوان 🔒.' };
+      return { success: false, error: 'الإشعارات مقفولة. افتح إعدادات الموقع في المتصفح واسمح بالإشعارات، وبعدها جرّب تاني.' };
     }
 
     // 2. Fetch VAPID Public Key from server
@@ -103,7 +103,7 @@ export async function subscribeUserToPush(deviceName?: string): Promise<{ succes
     }
 
     const result = await res.json();
-    return { success: true, message: result.message || 'تم تفعيل الإشعارات بنجاح على هذا الجهاز!' };
+    return { success: true, message: result.message || 'كده التذكيرات هتوصلك على الجهاز ده!' };
   } catch (error: any) {
     console.error('Push subscription failed:', error);
     return { success: false, error: error?.message || 'حدث خطأ أثناء تفعيل الإشعارات' };

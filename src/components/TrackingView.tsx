@@ -127,7 +127,7 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
   };
 
   const handleDeleteQadaa = async (id: string) => {
-    if (!confirm('هل تريد حذف هذه الصلاة من سجل القضاء وإعادتها كصلاة غير مؤكدة؟')) return;
+    if (!confirm('تمسح تسجيل القضاء؟ الصلاة هترجع من غير تسجيل.')) return;
     setDeletingQadaaId(id);
     try {
       const res = await fetch(`/api/prayers/qadaa?id=${id}`, { method: 'DELETE' });
@@ -351,7 +351,7 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
     return (
       <div className="p-12 text-center bg-slate-900/60 border border-slate-800 rounded-3xl animate-pulse text-slate-400">
         <Clock className="w-8 h-8 animate-spin text-emerald-400 mx-auto mb-3" />
-        جاري تحميل سجل الالتزام والتقويم الشهري...
+        بنجهّز تقويم صلواتك…
       </div>
     );
   }
@@ -379,25 +379,25 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-bold">
               <Flame className="w-4 h-4 text-emerald-400 animate-bounce" />
-              <span>سلسلة الالتزام بالصلوات</span>
+              <span>صلوات ورا بعض في وقتها</span>
             </div>
 
             <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
               {currentStreak > 0 ? (
                 <>
-                  مفوّتّش ولا صلاة بقالك{' '}
+                  ما شاء الله! صلّيت{' '}
                   <span className="text-emerald-400 underline decoration-emerald-500/50 decoration-wavy">
                     {currentStreak}
                   </span>{' '}
-                  صلاة متواصلة! 🔥
+                  صلاة ورا بعض في وقتها 🔥
                 </>
               ) : (
-                'ابدأ سلسلة صلواتك الجديدة من الصلاة القادمة 💪'
+                'ابدأ سلسلة صلواتك الجديدة من الصلاة الجاية 💪'
               )}
             </h2>
 
             <p className="text-xs sm:text-sm text-slate-300 max-w-xl">
-              تُحسب السلسلة بناءً على تتابع جميع الفروض في مواعيدها. التزامك المستمر يبني عادات إيمانية راسخة.
+              كل فرض بتسجّله في وقته بيزوّد العدد. ولو السلسلة اتقطعت، تقدر تبدأ تاني.
             </p>
           </div>
 
@@ -407,7 +407,7 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
               <Trophy className="w-6 h-6" />
             </div>
             <div>
-              <div className="text-xs text-slate-400 font-medium">أطول سلسلة صلوات حققتها</div>
+              <div className="text-xs text-slate-400 font-medium">أطول سلسلة ليك</div>
               <div className="text-xl sm:text-2xl font-black text-amber-300">
                 {maxStreak || 0} <span className="text-xs text-amber-400/80 font-normal">صلاة متتالية</span>
               </div>
@@ -424,7 +424,7 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
           <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-800">
             <div className="flex items-center gap-2">
               <CalendarIcon className="w-5 h-5 text-emerald-400" />
-              <h3 className="text-lg sm:text-xl font-bold text-white">تقويم الشهر ومتابعة الفروض</h3>
+              <h3 className="text-lg sm:text-xl font-bold text-white">صلواتك خلال الشهر</h3>
             </div>
 
             <div className="flex items-center gap-2">
@@ -558,15 +558,15 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
           <div className="mt-6 pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-400">
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400/50" />
-              <span>صُلّيت في وقتها (صح أخضر ✅)</span>
+              <span>في وقتها ✅</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-sm shadow-amber-400/50" />
-              <span>صُلّيت قضاءً (دائرة صفراء ⚠️)</span>
+              <span>قضاء 🟡</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
-              <span>فاتت / لم تؤكد (إكس أحمر ❌)</span>
+              <span>لسه ما اتسجّلتش</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-slate-700" />
@@ -580,7 +580,7 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
           <div>
             {/* Header of selected day */}
             <div className="border-b border-slate-800 pb-4 mb-4">
-              <div className="text-xs text-emerald-400 font-semibold mb-1">تفاصيل الصلوات لليوم المحدد</div>
+              <div className="text-xs text-emerald-400 font-semibold mb-1">صلوات اليوم ده</div>
               <h4 className="text-lg font-black text-white">
                 {selectedDay?.gregorianFormatted || selectedDateStr}
               </h4>
@@ -662,7 +662,7 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
                             title="اضغط لتسجيل قضائها"
                           >
                             <XCircle className="w-4 h-4 text-rose-400" />
-                            <span>فاتت ❌</span>
+                            <span>مش مسجّلة</span>
                           </button>
                         ) : (
                           <button
@@ -692,13 +692,13 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
 
           {/* Quick Motivational Tip */}
           <div className="mt-5 p-3 rounded-2xl bg-slate-950/60 border border-slate-800/80 text-[11px] text-slate-400 text-center">
-            💡 يمكنك النقر على أي فريضة في أي يوم لتسجيل أدائها (في وقتها أو قضاءً) وتدوين الأسباب فورياً.
+            💡 اختار اليوم واضغط على الصلاة عشان تسجّلها أو تعدّلها.
           </div>
         </div>
       </div>
 
       {/* ======================================================== */}
-      {/* 4. سجل أسباب تأخير الصلوات وقضائها (المحاسبة الذاتية) */}
+      {/* 4. الصلوات اللي قضيتها (المحاسبة الذاتية) */}
       {/* ======================================================== */}
       <div className="bg-slate-900/60 border border-slate-800 rounded-3xl p-5 sm:p-6 backdrop-blur-sm shadow-xl space-y-4">
         {/* Header */}
@@ -709,11 +709,11 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
-                <span>سجل أسباب تأخير الصلوات وقضائها</span>
+                <span>الصلوات اللي قضيتها</span>
                 <span className="text-amber-400">🟡</span>
               </h3>
               <p className="text-xs text-slate-400">
-                مراجعة أسباب تأخير الفروض وقضائها لمحاسبة النفس وتفادي مسببات التأخير
+                لو لاحظت إن نفس السبب بيتكرّر، إيه حاجة بسيطة ممكن تساعدك المرة الجاية؟
               </p>
             </div>
           </div>
@@ -760,19 +760,19 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
         {/* List of Qadaa Cards */}
         {qadaaLoading ? (
           <div className="p-8 text-center text-xs text-slate-400 animate-pulse">
-            جاري تحميل سجل الصلوات المقضية...
+            بنحمّل سجل القضاء…
           </div>
         ) : filteredQadaa.length === 0 ? (
           <div className="p-6 rounded-2xl bg-slate-950/40 border border-dashed border-slate-800 text-center space-y-1">
             <p className="text-sm font-bold text-slate-300">
               {qadaaList.length === 0
-                ? 'ما شاء الله! لا توجد صلوات مسجلة كقضاء 🌟'
-                : 'لا توجد صلوات مقضية مسجلة لهذه الفريضة.'}
+                ? 'مفيش صلوات مسجّلة قضاء حاليًا'
+                : 'مفيش قضاء مسجّل للفرض ده.'}
             </p>
             <p className="text-xs text-slate-500">
               {qadaaList.length === 0
-                ? 'جميع صلواتك تؤدى في مواعيدها بانتظام. تقبل الله طاعتكم وثبتكم!'
-                : 'يمكنك اختيار تبويب (الكل) لعرض كافة السجلات.'}
+                ? 'لو قضيت فرض، اختار يومه من التقويم وسجّله من هناك.'
+                : 'اختار «الكل» عشان تشوف باقي الصلوات.'}
             </p>
           </div>
         ) : (
@@ -877,7 +877,7 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
                       <span>
                         {item.delay_reason && item.delay_reason.trim()
                           ? `"${item.delay_reason}"`
-                          : 'لم يُسجل سبب محدد.'}
+                          : 'مفيش سبب مسجّل.'}
                       </span>
                     </div>
                   )}

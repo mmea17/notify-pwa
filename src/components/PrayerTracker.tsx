@@ -360,7 +360,7 @@ export const PrayerTracker: React.FC<PrayerTrackerProps> = ({ initialPrayers }) 
   if (loading || !data?.prayers) {
     return (
       <div className="p-8 rounded-2xl bg-slate-900/60 border border-slate-800 animate-pulse text-center text-slate-400">
-        جاري حساب مواقيت الصلاة الفلكية لمدينتك...
+        بنحسب مواقيت الصلاة في مدينتك…
       </div>
     );
   }
@@ -403,7 +403,7 @@ export const PrayerTracker: React.FC<PrayerTrackerProps> = ({ initialPrayers }) 
         {/* Right side: Title & City */}
         <div className="flex items-center gap-2">
           <h2 className="text-base sm:text-2xl font-extrabold text-white flex items-center gap-1.5">
-            <span>{isToday ? 'صلوات اليوم' : 'مواقيت الصلاة'}</span>
+            <span>{isToday ? 'صلوات النهارده' : 'مواقيت الصلاة'}</span>
             <span className="text-emerald-400">🕌</span>
           </h2>
           <span className="text-[11px] sm:text-xs px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 font-medium">
@@ -422,10 +422,10 @@ export const PrayerTracker: React.FC<PrayerTrackerProps> = ({ initialPrayers }) 
                 </div>
                 <div className="min-w-0">
                   <div className="text-[10px] sm:text-[11px] text-emerald-400 font-semibold truncate">
-                    الصلاة القادمة {isToday ? '' : '(اليوم)'}: {next.nameAr}
+                    الصلاة الجاية {isToday ? '' : '(اليوم)'}: {next.nameAr}
                   </div>
                   <div className="text-xs sm:text-sm text-slate-200 font-bold truncate">
-                    {next.timeFormatted} ({next.remainingFormatted || (next.diffMinutes > 0 ? `باقي ${next.diffMinutes} دقيقة` : 'حان وقتها الآن')})
+                    {next.timeFormatted} ({next.remainingFormatted || (next.diffMinutes > 0 ? `باقي ${next.diffMinutes} دقيقة` : 'وقتها دلوقتي')})
                   </div>
                 </div>
               </div>

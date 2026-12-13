@@ -9,7 +9,7 @@ export const POST: APIRoute = async (context) => {
     const { email, password } = body;
 
     if (!email || !password) {
-      return new Response(JSON.stringify({ error: 'يرجى إدخال البريد الإلكتروني وكلمة المرور' }), {
+      return new Response(JSON.stringify({ error: 'اكتب إيميلك وكلمة المرور عشان تدخل.' }), {
         status: 400,
         headers: { 'Content-Type': 'application/json' }
       });
@@ -21,7 +21,7 @@ export const POST: APIRoute = async (context) => {
     `).bind(cleanEmail).first();
 
     if (!user) {
-      return new Response(JSON.stringify({ error: 'البريد الإلكتروني أو كلمة المرور غير صحيحة' }), {
+      return new Response(JSON.stringify({ error: 'راجع الإيميل وكلمة المرور وجرّب تاني.' }), {
         status: 401,
         headers: { 'Content-Type': 'application/json' }
       });
@@ -29,7 +29,7 @@ export const POST: APIRoute = async (context) => {
 
     const isValid = await verifyPassword(password, user.password_hash as string, user.salt as string);
     if (!isValid) {
-      return new Response(JSON.stringify({ error: 'البريد الإلكتروني أو كلمة المرور غير صحيحة' }), {
+      return new Response(JSON.stringify({ error: 'راجع الإيميل وكلمة المرور وجرّب تاني.' }), {
         status: 401,
         headers: { 'Content-Type': 'application/json' }
       });
@@ -63,7 +63,7 @@ export const POST: APIRoute = async (context) => {
       headers: { 'Content-Type': 'application/json' }
     });
   } catch (error: any) {
-    return new Response(JSON.stringify({ error: error?.message || 'فشل تسجيل الدخول' }), {
+    return new Response(JSON.stringify({ error: error?.message || 'مقدرناش نسجّل دخولك. جرّب تاني.' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' }
     });

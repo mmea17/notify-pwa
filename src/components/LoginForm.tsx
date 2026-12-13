@@ -23,10 +23,10 @@ export const LoginForm: React.FC = () => {
       if (res.ok && data.success) {
         window.location.href = '/';
       } else {
-        setError(data.error || 'فشل تسجيل الدخول');
+        setError(data.error || 'مقدرناش نسجّل دخولك. جرّب تاني.');
       }
     } catch (e: any) {
-      setError(e?.message || 'حدث خطأ في الاتصال بالخادم');
+      setError(e?.message || 'راجع اتصالك بالإنترنت وجرّب تاني.');
     } finally {
       setLoading(false);
     }
@@ -40,7 +40,7 @@ export const LoginForm: React.FC = () => {
         </div>
         <h1 className="text-2xl font-extrabold text-white tracking-tight">تسجيل الدخول</h1>
         <p className="text-xs sm:text-sm text-slate-400 mt-1.5">
-          مرحباً بك مجدداً في نظام تذكير ومحاربة التشتت
+          نورت تاني! يلا نكمّل من آخر خطوة.
         </p>
       </div>
 
@@ -98,7 +98,7 @@ export const LoginForm: React.FC = () => {
 
       <div className="mt-6 pt-6 border-t border-slate-800 text-center">
         <p className="text-xs text-slate-400">
-          ليس لديك حساب بعد؟{' '}
+          أول مرة هنا؟{' '}
           <a href="/register" className="text-emerald-400 hover:text-emerald-300 font-bold transition inline-flex items-center gap-1">
             <span>إنشاء حساب جديد</span>
             <ArrowLeft className="w-3 h-3" />

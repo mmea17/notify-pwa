@@ -66,7 +66,7 @@ export const POST: APIRoute = async (context) => {
 
     const trimmedText = (message_text || '').trim();
     if (!trimmedText) {
-      return new Response(JSON.stringify({ error: 'يرجى كتابة نص الجملة' }), { status: 400 });
+      return new Response(JSON.stringify({ error: 'اكتب نص الرسالة.' }), { status: 400 });
     }
 
     if (!Array.isArray(prayers) || prayers.length === 0) {

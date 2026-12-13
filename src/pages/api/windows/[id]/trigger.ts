@@ -21,7 +21,7 @@ export const POST: APIRoute = async (context) => {
 
     const messages = await db.prepare('SELECT * FROM message_pools WHERE window_id = ? AND user_id = ?').bind(windowId, session.user.id).all();
     if (!messages.results || messages.results.length === 0) {
-      return new Response(JSON.stringify({ error: 'لا توجد رسائل مضافة في هذه الفترة بعد' }), { status: 400 });
+      return new Response(JSON.stringify({ error: 'ضيف رسالة للفترة دي الأول عشان تجرّب الإشعار.' }), { status: 400 });
     }
 
     // Pick random message
@@ -51,15 +51,15 @@ export const POST: APIRoute = async (context) => {
       actions: isHabit
         ? [
             { action: 'routine_done', title: 'أنجزت ✅' },
-            { action: 'routine_snooze', title: 'لسة (ذكرني بعد ربع ساعة) ⏰' }
+            { action: 'routine_snooze', title: 'فكّرني بعد ١٥ د ⏰' }
           ]
         : isAthkar
         ? [
             { action: 'routine_done', title: 'قرأت ✅' },
-            { action: 'routine_snooze', title: 'لسة (ذكرني بعد ربع ساعة) ⏰' }
+            { action: 'routine_snooze', title: 'فكّرني بعد ١٥ د ⏰' }
           ]
         : [
-            { action: 'focused', title: 'مستمر بتركيز 💪' }
+            { action: 'focused', title: 'مركّز 💪' }
           ]
     };
 

@@ -22,12 +22,12 @@ interface PrayerActionModalProps {
 }
 
 const QUICK_REASONS = [
-  'استغراق في النوم 😴',
-  'انشغال بالعمل أو الدراسة 💼',
-  'مواصلات وفي الطريق 🚗',
-  'سهو وتشتت ونسيان 💭',
-  'ظروف طارئة وقاهرة ⚡',
-  'تكاسل وتسويف (أستغفر الله) 🥀'
+  'النوم غلبني 😴',
+  'كنت مشغول بالشغل أو الدراسة 💼',
+  'كنت في الطريق 🚗',
+  'الوقت فات مني 💭',
+  'حصل ظرف طارئ ⚡',
+  'فضّلت أأجّلها ⏳'
 ];
 
 export const PrayerActionModal: React.FC<PrayerActionModalProps> = ({
@@ -96,7 +96,7 @@ export const PrayerActionModal: React.FC<PrayerActionModalProps> = ({
         {/* Modal Header */}
         <div className="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/90">
           <div>
-            <div className="text-xs text-emerald-400 font-bold mb-0.5">تسجيل أداء الفريضة</div>
+            <div className="text-xs text-emerald-400 font-bold mb-0.5">تسجيل الصلاة</div>
             <h3 className="text-base sm:text-lg font-black text-white flex items-center gap-2">
               <span>{prayerName}</span>
               <span className="text-xs px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 font-mono">
@@ -153,7 +153,7 @@ export const PrayerActionModal: React.FC<PrayerActionModalProps> = ({
           {/* Prompt Question */}
           <div className="text-center sm:text-right">
             <span className="text-xs sm:text-sm font-bold text-slate-200">
-              كيف أديت هذه الصلاة؟
+              صلّيتها إمتى؟
             </span>
           </div>
 
@@ -178,7 +178,7 @@ export const PrayerActionModal: React.FC<PrayerActionModalProps> = ({
                 <Check className="w-4 h-4 text-emerald-400" />
               </div>
               <p className="text-[11px] text-slate-400 leading-snug">
-                حاضر قبل خروج وقت الفريضة المشروع
+                قبل ما وقت الصلاة يخلص
               </p>
             </button>
 
@@ -201,7 +201,7 @@ export const PrayerActionModal: React.FC<PrayerActionModalProps> = ({
                 <AlertCircle className="w-4 h-4 text-amber-400" />
               </div>
               <p className="text-[11px] text-slate-400 leading-snug">
-                فات وقتها وقضيتها لاحقاً
+                بعد ما وقت الصلاة خلص
               </p>
             </button>
           </div>
@@ -211,7 +211,7 @@ export const PrayerActionModal: React.FC<PrayerActionModalProps> = ({
             <div className="p-3.5 sm:p-4 rounded-2xl bg-slate-950 border border-amber-500/30 space-y-3 animate-fadeIn">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
-                  <span>ليه اتأخرت؟ (سجل تذكير لنفسك لتفادي السبب)</span>
+                  <span>إيه اللي أخّرك المرة دي؟</span>
                 </label>
                 <span className="text-[10px] text-slate-500">اختياري</span>
               </div>
@@ -251,7 +251,7 @@ export const PrayerActionModal: React.FC<PrayerActionModalProps> = ({
                 ) : (
                   <>
                     <Check className="w-4 h-4 stroke-[3]" />
-                    <span>حفظ كصلاة مقضية وتوثيق السبب</span>
+                    <span>سجّلها قضاء</span>
                   </>
                 )}
               </button>

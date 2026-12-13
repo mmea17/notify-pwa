@@ -173,7 +173,7 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('push', (event) => {
   let payload = {
     title: 'تذكير جديد',
-    body: 'حان وقت التذكير!',
+    body: 'خد لحظة وافتكر اللي كنت ناوي تعمله النهارده.',
     icon: '/icons/icon-192.png',
     badge: '/icons/icon-192.png',
     data: {},
@@ -237,28 +237,28 @@ self.addEventListener('notificationclick', (event) => {
           let feedbackBody = 'شكراً لك!';
 
           if (action === 'prayed') {
-            feedbackTitle = 'تقبل الله طاعتكم! 🤲';
-            feedbackBody = 'تم تسجيل أداء الصلاة بنجاح، لن نذكرك بها مجدداً اليوم.';
+            feedbackTitle = 'ربنا يتقبّل منك! 🤲';
+            feedbackBody = 'سجّلنا صلاتك. مش هنفكّرك بالفرض ده تاني النهارده.';
           } else if (action === 'routine_done') {
             if (data && data.routineType === 'habit') {
-              feedbackTitle = 'ألف مبروك الإنجاز! 🏆';
-              feedbackBody = 'تم تسجيل إنجاز العادة بنجاح، استمر في التقدم!';
+              feedbackTitle = 'عاش، عملتها! 🏆';
+              feedbackBody = 'سجّلنا إنجاز النهارده. بكرة نكمّل خطوة كمان!';
             } else {
-              feedbackTitle = 'تقبل الله طاعتكم! 📿';
-              feedbackBody = 'تم تسجيل القراءة بنجاح، ولن نذكرك بها مجدداً اليوم.';
+              feedbackTitle = 'ربنا يتقبّل منك! 📿';
+              feedbackBody = 'سجّلنا قراءتك. تذكيرات الوِرد ده خلصت لليوم.';
             }
           } else if (action === 'routine_snooze') {
             feedbackTitle = 'تم تأجيل التذكير ⏰';
-            feedbackBody = 'سنذكرك بها مجدداً بعد ربع ساعة إن شاء الله.';
+            feedbackBody = 'هنفكّرك تاني بعد ربع ساعة إن شاء الله.';
           } else if (action === 'snooze' || action === 'snooze_15') {
             feedbackTitle = 'تم تأجيل التذكير ⏰';
-            feedbackBody = 'سنذكرك بها مجدداً بعد ربع ساعة إن شاء الله.';
+            feedbackBody = 'هنفكّرك تاني بعد ربع ساعة إن شاء الله.';
           } else if (action === 'focused') {
-            feedbackTitle = 'عاش يا بطل! 💪';
-            feedbackBody = 'استمر في التركيز على هدفك، كل دقيقة تقربك من إنجازه.';
+            feedbackTitle = 'عاش، كمّل كده! 💪';
+            feedbackBody = 'خلّيك مع المهمة اللي في إيدك، خطوة بخطوة.';
           } else if (action === 'done') {
-            feedbackTitle = 'ألف مبروك الإنجاز! 🎉';
-            feedbackBody = 'تم تسجيل إتمام المهمة.';
+            feedbackTitle = 'خلّصتها! 🎉';
+            feedbackBody = 'سجّلنا إنجازك. خد لحظة تفرح باللي عملته!';
           }
 
           await self.registration.showNotification(feedbackTitle, {

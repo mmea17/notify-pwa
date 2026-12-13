@@ -174,12 +174,12 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
       if (res.ok) {
         if (newStatus === 'completed') {
           if (isHabit) {
-            setTriggerStatus('ألف مبروك الإنجاز! 🏆 تم تسجيل إتمام العادة بنجاح، ولن تصلك إشعارات إضافية اليوم.');
+            setTriggerStatus('عاش، عملتها! 🏆 مش هنفكّرك بالعادة دي تاني النهارده.');
           } else {
-            setTriggerStatus('تقبل الله طاعتكم! 📿 تم تسجيل القراءة بنجاح، ولن تصلك إشعارات إضافية اليوم.');
+            setTriggerStatus('ربنا يتقبّل منك! 📿 تذكيرات الوِرد ده خلصت لليوم.');
           }
         } else {
-          setTriggerStatus('تم إلغاء التحديد وإعادة تفعيل التذكيرات لليوم.');
+          setTriggerStatus('رجّعنا تذكيرات النهارده.');
         }
         setTimeout(() => setTriggerStatus(null), 4000);
       } else {
@@ -199,7 +199,7 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
         body: JSON.stringify({ interval_mins: intervalMins })
       });
       if (res.ok) {
-        setTriggerStatus(`تم تعديل التكرار بنجاح إلى: كل ${formatInterval(intervalMins)} 🎉`);
+        setTriggerStatus(`هنفكّرك كل ${formatInterval(intervalMins)} 🎉`);
         setTimeout(() => setTriggerStatus(null), 4000);
         fetchWindows();
       }
@@ -244,11 +244,11 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
       });
       if (res.ok) {
         setEditingWinId(null);
-        setTriggerStatus('تم حفظ التعديلات بنجاح! ✨');
+        setTriggerStatus('حفظنا التعديلات ✨');
         setTimeout(() => setTriggerStatus(null), 4000);
         fetchWindows();
       } else {
-        alert('فشل حفظ التعديلات');
+        alert('مقدرناش نحفظ التعديلات. جرّب تاني.');
       }
     } catch (e: any) {
       alert(e?.message);
@@ -271,7 +271,7 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
 
       if (res.ok) {
         setNewMsgText(prev => ({ ...prev, [winId]: '' }));
-        setTriggerStatus('تمت إضافة الرسالة بنجاح إلى بنك الرسائل! ✨');
+        setTriggerStatus('رسالتك بقت ضمن التذكيرات ✨');
         setTimeout(() => setTriggerStatus(null), 3500);
         fetchWindows();
       }
@@ -281,7 +281,7 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
   };
 
   const handleDeleteMessage = async (winId: string, msgId: string) => {
-    if (!confirm('هل تريد حذف هذه الرسالة من البنك؟')) return;
+    if (!confirm('تمسح الرسالة دي من التذكيرات؟')) return;
     try {
       await fetch(`/api/windows/${winId}/messages?messageId=${msgId}`, {
         method: 'DELETE'
@@ -293,7 +293,7 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
   };
 
   const handleDeleteWindow = async (winId: string) => {
-    if (!confirm('هل تريد حذف هذا الروتين بجميع رسائله؟')) return;
+    if (!confirm('تمسح الروتين ده وكل رسايله؟')) return;
     try {
       await fetch(`/api/windows/${winId}`, { method: 'DELETE' });
       fetchWindows();
@@ -303,7 +303,7 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
   };
 
   const handleTriggerRandomNow = async (winId: string) => {
-    setTriggerStatus('جاري إرسال إشعار تجريبي تفاعلي إلى أجهزتك...');
+    setTriggerStatus('بنبعت إشعار تجريبي لأجهزتك…');
     try {
       const res = await fetch(`/api/windows/${winId}/trigger`, { method: 'POST' });
       const data = await res.json();
@@ -488,12 +488,12 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
           selectText: 'text-amber-300',
           badgeActiveBg: 'bg-amber-500/20 border-amber-500/50 text-amber-300',
           btnDoneBg: 'bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold',
-          doneBadgeText: 'تم إنجاز العادة اليوم بنجاح 🏆 (توقفت التنبيهات)',
-          doneBtnText: 'إتمام العادة / تسجيل كـ "أنجزت" ✅',
-          bankTitle: `بنك أفكار وخطوات ${routine.name}:`,
-          bankPlaceholder: 'أضف رسالة تحفيزية أو خطوة لممارسة العادة...',
+          doneBadgeText: 'عاش! خلّصت عادة النهارده 🏆',
+          doneBtnText: 'أنجزت ✅',
+          bankTitle: `تذكيرات ${routine.name}:`,
+          bankPlaceholder: 'مثلاً، البس الكوتشي وانزل اتمشّى عشر دقايق.',
           bankBtnBg: 'bg-amber-600 hover:bg-amber-500 text-slate-950',
-          emptyBankDesc: 'لا توجد رسائل مخصصة بعد. سيصلك التذكير التحفيزي الافتراضي باسم العادة، أو أضف خطوات وتشجيعات يختار منها النظام عشوائياً.'
+          emptyBankDesc: 'هنفكّرك باسم العادة. اكتب خطوات صغيرة هنا وهنختار منها واحدة عشوائيًا كل مرة.'
         }
       : {
           cardCompletedBg: 'bg-emerald-950/20 border-emerald-500/40 shadow-lg shadow-emerald-500/5',
@@ -503,12 +503,12 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
           selectText: 'text-emerald-300',
           badgeActiveBg: 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300',
           btnDoneBg: 'bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold',
-          doneBadgeText: 'تمت القراءة اليوم بنجاح 🎉 (توقفت التنبيهات)',
-          doneBtnText: 'قراءة الورد / تسجيل كـ "قرأت" ✅',
-          bankTitle: `بنك أذكار ورسائل ${routine.name}:`,
-          bankPlaceholder: 'اكتب ذكراً أو دعاءً أو توجيهاً لهذا الورد...',
+          doneBadgeText: 'قرأت وِرد النهارده، ربنا يتقبّل منك 🤲',
+          doneBtnText: 'قرأت ✅',
+          bankTitle: `تذكيرات ${routine.name}:`,
+          bankPlaceholder: 'اكتب ذِكر أو دعاء بتحبّه…',
           bankBtnBg: 'bg-emerald-600 hover:bg-emerald-500 text-white',
-          emptyBankDesc: 'لا توجد رسائل مخصصة بعد. سيصلك التذكير الافتراضي باسم الورد، أو يمكنك إضافة أذكار وآيات محددة أدناه ليختار منها النظام عشوائياً في كل إشعار.'
+          emptyBankDesc: 'هنفكّرك باسم الوِرد. لو ضفت أذكار أو أدعية هنا، هنختار منها واحد عشوائيًا كل مرة.'
         };
 
     return (
@@ -604,7 +604,7 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
               title="إضافة وعرض رسائل هذا الروتين"
             >
               <MessageSquare className={`w-3.5 h-3.5 ${themeColors.accentText}`} />
-              <span>بنك الرسائل ({messages.length})</span>
+              <span>رسائلك ({messages.length})</span>
               {isBankExpanded ? (
                 <ChevronUp className="w-3.5 h-3.5" />
               ) : (
@@ -618,7 +618,7 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
         {isEditing && (
           <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-3 animate-fadeIn">
             <div className="flex items-center justify-between border-b border-slate-800 pb-1.5">
-              <span className="text-xs font-bold text-teal-300">تعديل تفاصيل وأوقات الروتين:</span>
+              <span className="text-xs font-bold text-teal-300">عدّل الروتين ومواعيده</span>
               <button onClick={handleCancelEdit} className="text-xs text-slate-400 hover:text-white">إلغاء</button>
             </div>
 
@@ -633,7 +633,7 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
                 />
               </div>
               <div>
-                <label className="text-[10px] text-slate-400 block mb-0.5">القسم / النوع</label>
+                <label className="text-[10px] text-slate-400 block mb-0.5">نوع التذكير</label>
                 <select
                   value={editForm.routine_type || (isHabit ? 'habit' : 'athkar')}
                   onChange={e => setEditForm({ ...editForm, routine_type: e.target.value })}
@@ -700,7 +700,7 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
                       {PRAYERS_LIST.map(p => (
                         <option key={p.key} value={p.key}>صلاة {p.label}</option>
                       ))}
-                      <option value="fixed_clock">ساعة محددة باليوم (اختر الوقت)</option>
+                      <option value="fixed_clock">وقت ثابت</option>
                     </select>
 
                     {editForm.end_prayer !== 'fixed_clock' ? (
@@ -880,10 +880,10 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-3 pb-2 border-b border-slate-800">
           <div>
             <h3 className="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
-              <span>قوالب أوراد وعادات سريعة بضغطة زر</span>
+              <span>تحب تبدأ بإيه؟</span>
               <span className="text-emerald-400">⚡</span>
             </h3>
-            <p className="text-xs text-slate-400">أضف الأوراد والعادات الشائعة بإعداداتها الموصى بها فوراً</p>
+            <p className="text-xs text-slate-400">اختار حاجة تناسب يومك وضيفها بضغطة. تقدر تغيّر مواعيدها بعدين.</p>
           </div>
           <button
             onClick={() => {
@@ -907,7 +907,7 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
             className="px-3.5 py-1.5 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 text-teal-300 border border-teal-500/30 text-xs font-bold transition flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
-            <span>تخصيص جديد</span>
+            <span>ضيف روتين بنفسك</span>
           </button>
         </div>
 
@@ -923,7 +923,7 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs font-bold text-slate-100 truncate">أذكار الصباح</div>
-                  <div className="text-[10px] text-amber-400/80 truncate">بعد الفجر للظهر</div>
+                  <div className="text-[10px] text-amber-400/80 truncate">من الفجر للظهر</div>
                 </div>
               </button>
 
@@ -936,7 +936,7 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs font-bold text-slate-100 truncate">أذكار المساء</div>
-                  <div className="text-[10px] text-orange-400/80 truncate">بعد العصر للمغرب</div>
+                  <div className="text-[10px] text-orange-400/80 truncate">من العصر للمغرب</div>
                 </div>
               </button>
 
@@ -966,7 +966,7 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs font-bold text-slate-100 truncate">الإنجليزية</div>
-                  <div className="text-[10px] text-cyan-400/80 truncate">مساءً بمتابعة</div>
+                  <div className="text-[10px] text-cyan-400/80 truncate">بالليل</div>
                 </div>
               </button>
 
@@ -979,7 +979,7 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs font-bold text-slate-100 truncate">الرياضة اليومية</div>
-                  <div className="text-[10px] text-rose-400/80 truncate">عصراً بمتابعة</div>
+                  <div className="text-[10px] text-rose-400/80 truncate">بعد الضهر</div>
                 </div>
               </button>
             </>
@@ -1008,7 +1008,7 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
           <div className="flex items-center justify-between pb-3 border-b border-slate-800">
             <h3 className="text-base font-extrabold text-white flex items-center gap-2">
               <Plus className="w-5 h-5 text-teal-400" />
-              <span>إضافة روتين أو عادة أو فترة جديدة</span>
+              <span>ظبّط تذكير جديد</span>
             </h3>
             <button
               type="button"
@@ -1021,7 +1021,7 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
 
           {/* 1. Routine Type Selector (3 Sections) */}
           <div>
-            <label className="text-xs text-slate-300 block mb-2 font-bold">اختر نوع القسم:</label>
+            <label className="text-xs text-slate-300 block mb-2 font-bold">عايز تفتكر إيه؟</label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <label
                 className={`p-3.5 rounded-xl border cursor-pointer transition flex items-start gap-3 ${
@@ -1040,13 +1040,13 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
                 />
                 <div>
                   <div className="text-xs sm:text-sm font-bold flex items-center gap-1 text-emerald-300">
-                    <span>📿 وِرد ديني بمتابعة</span>
+                    <span>📿 وِرد يومي</span>
                   </div>
                   <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 inline-block my-1">
                     أذكار، قرآن
                   </span>
                   <p className="text-[11px] text-slate-400 leading-relaxed">
-                    إشعار ديني بزر <strong>(قرأت ✅)</strong> يتوقف فور تأكيد القراءة لليوم.
+                    اضغط على <strong>(قرأت ✅)</strong> بعد الوِرد عشان نوقف تذكيراته النهارده.
                   </p>
                 </div>
               </label>
@@ -1068,13 +1068,13 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
                 />
                 <div>
                   <div className="text-xs sm:text-sm font-bold flex items-center gap-1 text-amber-300">
-                    <span>🎯 عادة يومية بمتابعة</span>
+                    <span>🎯 عادة يومية</span>
                   </div>
                   <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 inline-block my-1">
                     إنجليزي، رياضة، قراءة
                   </span>
                   <p className="text-[11px] text-slate-400 leading-relaxed">
-                    تذكير تحفيزي بزر <strong>(أنجزت ✅)</strong> يتوقف فور إتمامك للعادة اليوم.
+                    اضغط على <strong>(أنجزت ✅)</strong> لما تخلّص عشان نوقف تذكيرات العادة النهارده.
                   </p>
                 </div>
               </label>
@@ -1102,7 +1102,7 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
                     عمل، دراسة
                   </span>
                   <p className="text-[11px] text-slate-400 leading-relaxed">
-                    تذكيرات دورية مستمرة بدون اشتراط رد لمحاربة التشتت وكسر السرحان.
+                    هنفكّرك ترجع للي في إيدك من غير ما تحتاج ترد.
                   </p>
                 </div>
               </label>
@@ -1130,8 +1130,8 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
                 onChange={e => setWinForm({ ...winForm, timing_type: e.target.value as any })}
                 className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs sm:text-sm focus:border-teal-500 outline-none cursor-pointer"
               >
-                <option value="prayer_relative">مرتبط بمواقيت الصلاة ديناميكياً (فلكي)</option>
-                <option value="fixed_time">ساعات محددة ثابتة بالساعة (HH:MM)</option>
+                <option value="prayer_relative">حسب مواقيت الصلاة</option>
+                <option value="fixed_time">في مواعيد ثابتة</option>
               </select>
             </div>
           </div>
@@ -1139,7 +1139,7 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
           {/* 3. Timing Details */}
           {winForm.timing_type === 'prayer_relative' ? (
             <div className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-3">
-              <div className="text-xs font-bold text-teal-300">نافذة التوقيت المرتبطة بالصلاة:</div>
+              <div className="text-xs font-bold text-teal-300">اختار بداية التذكيرات ونهايتها</div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {/* Start */}
                 <div>
@@ -1184,7 +1184,7 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
                           صلاة {p.label}
                         </option>
                       ))}
-                      <option value="fixed_clock">ساعة محددة باليوم (اختر الساعة)</option>
+                      <option value="fixed_clock">وقت ثابت</option>
                     </select>
 
                     {winForm.end_prayer !== 'fixed_clock' ? (
@@ -1258,10 +1258,10 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
             </select>
             <p className="text-[11px] text-teal-400/80 mt-1">
               {winForm.routine_type === 'athkar'
-                ? '💡 سيتكرر الإشعار بهذا المعدل حتى تقوم بالضغط على "قرأت ✅" فيتوقف فوراً لليوم.'
+                ? '💡 لما تضغط «قرأت ✅» هنوقف تذكيرات الوِرد ده لباقي اليوم.'
                 : winForm.routine_type === 'habit'
-                ? '💡 سيتكرر الإشعار بهذا المعدل حتى تقوم بالضغط على "أنجزت ✅" فيتوقف فوراً لليوم.'
-                : '💡 سيستمر إرسال رسائل التذكير والتركيز بهذا المعدل طوال مدة الفترة.'}
+                ? '💡 لما تضغط «أنجزت ✅» هنوقف تذكيرات العادة دي لباقي اليوم.'
+                : '💡 هنفكّرك بالمعدل ده لحد نهاية فترة التركيز.'}
             </p>
           </div>
 
@@ -1277,7 +1277,7 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
               type="submit"
               className="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 text-xs font-extrabold hover:from-emerald-400 hover:to-teal-400 transition shadow-lg shadow-emerald-500/20"
             >
-              حفظ الإضافة
+              حفظ التذكير
             </button>
           </div>
         </form>
@@ -1295,10 +1295,10 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-extrabold text-white">
-                أوراد وعبادات اليوم بمتابعة وتأكيد
+                أوراد النهارده
               </h3>
               <p className="text-xs text-slate-400">
-                أذكار الصباح والمساء والقرآن؛ تتكرر الإشعارات طوال وقت الورد، وتتوقف تلقائياً بمجرد تأكيدك للقراءة
+                خد وقتك مع وِردك. لما تخلّص، اضغط «قرأت» عشان نوقف تذكيراته النهارده.
               </p>
             </div>
           </div>
@@ -1309,9 +1309,9 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
 
         {athkarRoutines.length === 0 ? (
           <div className="p-6 rounded-2xl bg-slate-900/40 border border-dashed border-slate-800 text-center">
-            <p className="text-sm text-slate-400">لا توجد أوراد يومية مضافة بعد.</p>
+            <p className="text-sm text-slate-400">ابدأ بوِرد بسيط تقدر تداوم عليه</p>
             <p className="text-xs text-slate-500 mt-1">
-              اختر أحد القوالب السريعة بالأعلى (أذكار الصباح، أذكار المساء، ورد القرآن) للبدء بنقرة واحدة!
+              اختار أذكار الصباح أو المساء أو وِرد القرآن من فوق.
             </p>
           </div>
         ) : (
@@ -1334,10 +1334,10 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-extrabold text-white">
-                العادات والمهام اليومية بمتابعة وإنجاز
+                عاداتك ومهامك النهارده
               </h3>
               <p className="text-xs text-slate-400">
-                ممارسة الإنجليزية، الرياضة، القراءة؛ تتكرر التذكيرات التحفيزية حتى تؤكد إتمامك للعادة بزر (أنجزت ✅)
+                كل خطوة بتفرق. اضغط «أنجزت» لما تخلّص عشان نوقف تذكيرات العادة دي النهارده.
               </p>
             </div>
           </div>
@@ -1348,9 +1348,9 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
 
         {habitRoutines.length === 0 ? (
           <div className="p-6 rounded-2xl bg-slate-900/40 border border-dashed border-slate-800 text-center">
-            <p className="text-sm text-slate-400">لا توجد عادات أو مهام يومية مضافة بعد.</p>
+            <p className="text-sm text-slate-400">إيه عادة نفسك تواظب عليها؟</p>
             <p className="text-xs text-slate-500 mt-1">
-              اضغط على قوالب "الإنجليزية" أو "الرياضة اليومية" بالأعلى أو أضف عادتك الخاصة!
+              ابدأ بالرياضة أو الإنجليزي من فوق، أو ضيف عادة من اختيارك.
             </p>
           </div>
         ) : (
@@ -1373,10 +1373,10 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-extrabold text-white">
-                فترات التركيز والعمل ومحاربة التشتت
+                وقت التركيز
               </h3>
               <p className="text-xs text-slate-400">
-                تنبيهات مستمرة طوال فترة العمل/الدراسة دون اشتراط رد لتنشيط الانتباه وكسر السرحان
+                لو سرحت وسط الشغل أو المذاكرة، هنفكّرك ترجع للي في إيدك. مش لازم ترد.
               </p>
             </div>
           </div>
@@ -1384,13 +1384,13 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
 
         {continuousWindows.length === 0 ? (
           <div className="p-6 rounded-2xl bg-slate-900/40 border border-dashed border-slate-800 text-center">
-            <p className="text-sm text-slate-400">لا توجد فترات عمل أو تركيز مستمرة مضافة.</p>
+            <p className="text-sm text-slate-400">اختار وقت تحب تركّز فيه على حاجة واحدة.</p>
             <button
               onClick={() => handleApplyPreset('work')}
               className="mt-2 text-xs font-bold text-teal-400 hover:underline inline-flex items-center gap-1"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>إضافة فترة العمل والتركيز بنقرة واحدة</span>
+              <span>ضيف فترة تركيز</span>
             </button>
           </div>
         ) : (
@@ -1447,7 +1447,7 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
                           </div>
                           <span>•</span>
                           <span className="text-[11px] text-emerald-400/90 font-medium">
-                            🎲 رسائل عشوائية مستمرة
+                            🎲 رسالة عشوائية كل مرة
                           </span>
                           <span>•</span>
                           <span className="text-[11px] text-slate-400">{messages.length} رسالة</span>
@@ -1479,12 +1479,12 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
                   <div className="p-4 sm:p-5">
                     <div className="text-xs font-semibold text-slate-400 mb-3 flex items-center gap-1.5">
                       <MessageSquare className="w-3.5 h-3.5 text-teal-400" />
-                      <span>بنك رسائل هذه الفترة (يتم اختيار رسالة منها عشوائياً في كل تكرار):</span>
+                      <span>هنختار رسالة عشوائية من هنا كل مرة</span>
                     </div>
 
                     {messages.length === 0 ? (
                       <div className="p-4 rounded-xl bg-slate-950/40 border border-dashed border-slate-800 text-center text-xs text-slate-500">
-                        لا توجد رسائل بعد. أضف رسائل توجيهية أو تذكيرات أدناه.
+                        إيه اللي بيساعدك ترجع تركّز؟ اكتب أول رسالة لنفسك.
                       </div>
                     ) : (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 mb-4">
@@ -1512,7 +1512,7 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
                     <div className="flex flex-col sm:flex-row gap-2 mt-3 pt-3 border-t border-slate-800/60">
                       <input
                         type="text"
-                        placeholder="أضف تذكيراً أو هدفاً جديداً هنا..."
+                        placeholder="مثلاً، اقفل الموبايل وكمّل الصفحة اللي بدأتها."
                         value={newMsgText[win.id] || ''}
                         onChange={e => setNewMsgText({ ...newMsgText, [win.id]: e.target.value })}
                         onKeyDown={e => {
@@ -1532,7 +1532,7 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
                         <option value="focus">🎯 تركيز وأهداف</option>
                         <option value="health">💧 صحة وماء</option>
                         <option value="dhikr">✨ ذكر ودعاء</option>
-                        <option value="break">☕ راحة واستراحة</option>
+                        <option value="break">☕ استراحة</option>
                       </select>
 
                       <button
@@ -1541,7 +1541,7 @@ export const TimeWindowsManager: React.FC<TimeWindowsManagerProps> = ({
                         className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs transition flex items-center justify-center gap-1 shrink-0"
                       >
                         <Plus className="w-4 h-4" />
-                        <span>إضافة للبنوك</span>
+                        <span>ضيف الرسالة</span>
                       </button>
                     </div>
                   </div>

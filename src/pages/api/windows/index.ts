@@ -85,7 +85,7 @@ export const POST: APIRoute = async (context) => {
     } = body;
 
     if (!name) {
-      return new Response(JSON.stringify({ error: 'يرجى إدخال اسم الروتين أو الفترة' }), { status: 400 });
+      return new Response(JSON.stringify({ error: 'اكتب اسم للروتين أو الفترة.' }), { status: 400 });
     }
 
     const id = 'win-' + Date.now() + '-' + Math.random().toString(36).substr(2, 6);

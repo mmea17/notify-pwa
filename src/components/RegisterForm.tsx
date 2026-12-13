@@ -43,10 +43,10 @@ export const RegisterForm: React.FC = () => {
       if (res.ok && data.success) {
         window.location.href = '/';
       } else {
-        setError(data.error || 'فشل إنشاء الحساب');
+        setError(data.error || 'مقدرناش نعمل الحساب دلوقتي. جرّب تاني.');
       }
     } catch (e: any) {
-      setError(e?.message || 'حدث خطأ في الاتصال');
+      setError(e?.message || 'راجع اتصالك بالإنترنت وجرّب تاني.');
     } finally {
       setLoading(false);
     }
@@ -60,7 +60,7 @@ export const RegisterForm: React.FC = () => {
         </div>
         <h1 className="text-2xl font-extrabold text-white tracking-tight">إنشاء حساب جديد</h1>
         <p className="text-xs sm:text-sm text-slate-400 mt-1.5">
-          ابدأ يومك بتنظيم ومتابعة الصلاة والأهداف عبر أجهزتك
+          اختار مدينتك عشان نضبط مواقيت الصلاة، وبعدها نرتّب يومك سوا.
         </p>
       </div>
 
@@ -160,13 +160,13 @@ export const RegisterForm: React.FC = () => {
           ) : (
             <UserPlus className="w-4 h-4" />
           )}
-          <span>{loading ? 'جاري إنشاء الحساب...' : 'إنشاء الحساب والبدء'}</span>
+          <span>{loading ? 'جاري إنشاء الحساب...' : 'يلا نبدأ'}</span>
         </button>
       </form>
 
       <div className="mt-6 pt-6 border-t border-slate-800 text-center">
         <p className="text-xs text-slate-400">
-          لديك حساب بالفعل؟{' '}
+          عندك حساب؟{' '}
           <a href="/login" className="text-emerald-400 hover:text-emerald-300 font-bold transition inline-flex items-center gap-1">
             <span>تسجيل الدخول</span>
             <ArrowLeft className="w-3 h-3" />

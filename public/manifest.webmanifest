@@ -1,7 +1,7 @@
 {
   "name": "تذكير | Notify PWA",
   "short_name": "تذكير",
-  "description": "تطبيق ويب تفاعلي ذكي لإشعارات الصلاة والأهداف ومحاربة التشتت",
+  "description": "افتكر مواعيد الصلاة، وخصّص وقت لوِردك وعاداتك كل يوم.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f172a",

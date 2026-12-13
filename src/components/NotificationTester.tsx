@@ -53,11 +53,11 @@ export const NotificationTester: React.FC = () => {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 pb-5 border-b border-slate-800">
         <div>
           <h2 className="text-xl font-extrabold text-white flex items-center gap-2">
-            <span>مختبر واختبار الإشعارات التفاعلية</span>
+            <span>جرّب الإشعارات</span>
             <span className="text-emerald-400">⚡</span>
           </h2>
           <p className="text-xs text-slate-400 mt-1">
-            اختبر وصول الإشعارات التفاعلية إلى شاشة هاتفك أو جهازك الآن وتأكد من عمل أزرار الرد المباشر.
+            ابعت لنفسك تذكير وشوف هيظهر إزاي على جهازك.
           </p>
         </div>
       </div>
@@ -84,10 +84,10 @@ export const NotificationTester: React.FC = () => {
         <div className="p-4 rounded-xl bg-slate-950/70 border border-slate-800/90 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2 text-emerald-400 font-bold text-sm mb-1">
-              <span>🕌 إشعار صلاة تفاعلي</span>
+              <span>🕌 تذكير بالصلاة</span>
             </div>
             <p className="text-xs text-slate-400 leading-relaxed mb-4">
-              إرسال إشعار فوري يحتوي على أزرار تفاعلية (<span className="text-emerald-300 font-semibold">صليت ✅</span> و <span className="text-amber-300 font-semibold">لسة ⏰</span>) لتجربة الرد من قفل الشاشة أو شريط المهام.
+              جرّب أزرار الصلاة (<span className="text-emerald-300 font-semibold">صليت ✅</span> و <span className="text-amber-300 font-semibold">فكّرني بعد ١٥ د ⏰</span>) من الإشعار نفسه.
             </p>
           </div>
 
@@ -109,10 +109,10 @@ export const NotificationTester: React.FC = () => {
         <div className="p-4 rounded-xl bg-slate-950/70 border border-slate-800/90 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2 text-teal-400 font-bold text-sm mb-1">
-              <span>🎯 إشعار تركيز ومحاربة تشتت</span>
+              <span>🎯 تذكير بالتركيز</span>
             </div>
             <p className="text-xs text-slate-400 leading-relaxed mb-4">
-              إرسال إشعار عشوائي يحتوي على أزرار تفاعلية (<span className="text-teal-300 font-semibold">مستمر بتركيز 💪</span> و <span className="text-indigo-300 font-semibold">أنجزت 🎉</span>) لتأكيد حالة تقدمك.
+              جرّب أزرار التركيز (<span className="text-teal-300 font-semibold">مركّز 💪</span> و <span className="text-indigo-300 font-semibold">أنجزت 🎉</span>) عشان تسجّل تقدّمك.
             </p>
           </div>
 
@@ -134,10 +134,10 @@ export const NotificationTester: React.FC = () => {
         <div className="p-4 rounded-xl bg-slate-950/70 border border-slate-800/90 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2 text-indigo-400 font-bold text-sm mb-1">
-              <span>⚙️ محاكاة فحص الجدولة (Cron)</span>
+              <span>⚙️ فحص التذكيرات المجدولة</span>
             </div>
             <p className="text-xs text-slate-400 leading-relaxed mb-4">
-              تشغيل محرك فحص الدقيقة الحالي يدويًا للتأكد من حسابات أوقات الصلاة والرسائل العشوائية المجدولة.
+              الفحص ده بيشغّل الجدولة يدويًا وبيبعت التذكيرات اللي ميعادها دلوقتي.
             </p>
           </div>
 

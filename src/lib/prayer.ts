@@ -114,14 +114,14 @@ export function formatTimeArabic(date: Date, timeZone: string = 'Africa/Cairo'):
 }
 
 export function formatDurationArabic(diffMinutes: number): string {
-  if (diffMinutes <= 0) return 'حان وقتها الآن';
+  if (diffMinutes <= 0) return 'وقتها دلوقتي';
   
   const hours = Math.floor(diffMinutes / 60);
   const minutes = diffMinutes % 60;
 
   if (hours === 0) {
     if (minutes === 1) return 'باقي دقيقة واحدة';
-    if (minutes === 2) return 'باقي دقيقتان';
+    if (minutes === 2) return 'باقي دقيقتين';
     if (minutes >= 3 && minutes <= 10) return `باقي ${minutes} دقائق`;
     return `باقي ${minutes} دقيقة`;
   }
@@ -130,7 +130,7 @@ export function formatDurationArabic(diffMinutes: number): string {
   if (hours === 1) {
     hoursText = 'ساعة';
   } else if (hours === 2) {
-    hoursText = 'ساعتان';
+    hoursText = 'ساعتين';
   } else if (hours >= 3 && hours <= 10) {
     hoursText = `${hours} ساعات`;
   } else {
@@ -143,7 +143,7 @@ export function formatDurationArabic(diffMinutes: number): string {
 
   let minsText = '';
   if (minutes === 1) minsText = 'دقيقة واحدة';
-  else if (minutes === 2) minsText = 'دقيقتان';
+  else if (minutes === 2) minsText = 'دقيقتين';
   else if (minutes >= 3 && minutes <= 10) minsText = `${minutes} دقائق`;
   else minsText = `${minutes} دقيقة`;
 

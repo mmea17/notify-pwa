@@ -15,7 +15,7 @@ export const POST: APIRoute = async (context) => {
     const { message_text, category } = body;
 
     if (!message_text || !message_text.trim()) {
-      return new Response(JSON.stringify({ error: 'يرجى كتابة نص الرسالة' }), { status: 400 });
+      return new Response(JSON.stringify({ error: 'اكتب رسالتك الأول.' }), { status: 400 });
     }
 
     const msgId = 'msg-' + Date.now() + '-' + Math.random().toString(36).substr(2, 6);

@@ -32,8 +32,8 @@ const PRAYERS_CONFIG = [
 
 const TIMINGS_CONFIG = [
   { key: 'pre', label: 'قبل', desc: 'قبل الأذان' },
-  { key: 'azan', label: 'نفسها', desc: 'وقت الأذان' },
-  { key: 'post', label: 'بعد', desc: 'بعد الصلاة والمتابعة' }
+  { key: 'azan', label: 'وقت الأذان', desc: 'وقت الأذان' },
+  { key: 'post', label: 'بعد', desc: 'متابعة بعد الأذان' }
 ];
 
 export const PrayerMessagesView: React.FC = () => {
@@ -104,15 +104,15 @@ export const PrayerMessagesView: React.FC = () => {
 
     const trimmed = messageText.trim();
     if (!trimmed) {
-      setStatusMessage({ type: 'error', text: 'يرجى كتابة نص الجملة أولاً' });
+      setStatusMessage({ type: 'error', text: 'اكتب الرسالة الأول.' });
       return;
     }
     if (selectedPrayers.length === 0) {
-      setStatusMessage({ type: 'error', text: 'يرجى تحديد صلاة واحدة على الأقل' });
+      setStatusMessage({ type: 'error', text: 'اختار صلاة واحدة على الأقل.' });
       return;
     }
     if (selectedTimings.length === 0) {
-      setStatusMessage({ type: 'error', text: 'يرجى تحديد فترة تذكير واحدة على الأقل (قبل، نفسها، بعد)' });
+      setStatusMessage({ type: 'error', text: 'اختار توقيت واحد على الأقل للتذكير.' });
       return;
     }
 
@@ -130,11 +130,11 @@ export const PrayerMessagesView: React.FC = () => {
 
       const data = await res.json();
       if (res.ok) {
-        setStatusMessage({ type: 'success', text: `تمت إضافة الجملة بنجاح إلى (${data.count || selectedPrayers.length}) موضعاً!` });
+        setStatusMessage({ type: 'success', text: `حفظنا رسالتك! عدد التذكيرات اللي هتظهر فيها هو ${data.count || selectedPrayers.length}.` });
         setMessageText('');
         fetchMessages();
       } else {
-        setStatusMessage({ type: 'error', text: data.error || 'حدث خطأ أثناء حفظ الجملة' });
+        setStatusMessage({ type: 'error', text: data.error || 'مقدرناش نحفظ رسالتك. جرّب تاني.' });
       }
     } catch (err: any) {
       setStatusMessage({ type: 'error', text: err?.message || 'تعذر الاتصال بالسيرفر' });
@@ -152,7 +152,7 @@ export const PrayerMessagesView: React.FC = () => {
       if (res.ok) {
         setMessages(prev => prev.filter(m => m.id !== id));
       } else {
-        alert('فشل حذف الجملة');
+        alert('مقدرناش نحذف الرسالة. جرّب تاني.');
       }
     } catch (e: any) {
       alert(e?.message || 'تعذر الاتصال');
@@ -176,8 +176,8 @@ export const PrayerMessagesView: React.FC = () => {
             <Plus className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-base sm:text-lg font-extrabold text-white">إضافة جملة تذكير جديدة</h2>
-            <p className="text-xs text-slate-400">خصص الرسائل التي ستصلك في إشعارات الصلوات</p>
+            <h2 className="text-base sm:text-lg font-extrabold text-white">اكتب تذكير لنفسك</h2>
+            <p className="text-xs text-slate-400">إيه الكلام اللي تحب تسمعه وقت الصلاة؟ اختار الصلاة والتوقيت واكتب رسالتك.</p>
           </div>
         </div>
 
@@ -187,7 +187,7 @@ export const PrayerMessagesView: React.FC = () => {
             <textarea
               value={messageText}
               onChange={e => setMessageText(e.target.value)}
-              placeholder="اكتب جملة التذكير هنا... (مثال: قم وتوضأ واستعد للصلاة، فالصلاة راحة وطمأنينة)"
+              placeholder="مثلاً، سيب الشغل شوية واتوضّى على مهلك."
               rows={2}
               className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 focus:border-emerald-500/60 text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-1 focus:ring-emerald-500/40 transition resize-none"
             />
@@ -239,8 +239,8 @@ export const PrayerMessagesView: React.FC = () => {
             {/* Column 2: Timing Selection */}
             <div>
               <div className="flex items-center justify-between mb-2.5">
-                <span className="text-xs sm:text-sm font-bold text-slate-200">النوع / التوقيت:</span>
-                <span className="text-[11px] text-slate-400 font-medium">اختر فترة أو أكثر</span>
+                <span className="text-xs sm:text-sm font-bold text-slate-200">نفكّرك إمتى؟</span>
+                <span className="text-[11px] text-slate-400 font-medium">اختار توقيت أو أكتر</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -317,8 +317,8 @@ export const PrayerMessagesView: React.FC = () => {
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base sm:text-lg font-extrabold text-white">بنك جمل التذكير المخصصة</h3>
-              <p className="text-xs text-slate-400">إجمالي الجمل المسجلة: {messages.length} جملة</p>
+              <h3 className="text-base sm:text-lg font-extrabold text-white">رسائل الصلاة بتاعتك</h3>
+              <p className="text-xs text-slate-400">عدد الرسائل: {messages.length}</p>
             </div>
           </div>
 
@@ -357,10 +357,10 @@ export const PrayerMessagesView: React.FC = () => {
             <div className="flex items-center gap-2 mb-3">
               <span className="w-2 h-2 rounded-full bg-amber-400" />
               <h4 className="text-xs sm:text-sm font-bold text-slate-200">
-                قبل (قبل موعد الأذان بربع ساعة)
+                قبل الأذان
               </h4>
               <span className="text-[11px] text-slate-500 mr-auto">
-                {preMessages.length} {preMessages.length === 1 ? 'جملة' : 'جمل'}
+                {preMessages.length} {preMessages.length === 1 ? 'رسالة' : 'رسائل'}
               </span>
             </div>
 
@@ -378,7 +378,7 @@ export const PrayerMessagesView: React.FC = () => {
                       type="button"
                       onClick={() => handleDelete(msg.id)}
                       disabled={deletingId === msg.id}
-                      title="حذف هذه الجملة"
+                      title="حذف الرسالة"
                       className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition shrink-0"
                     >
                       {deletingId === msg.id ? (
@@ -392,7 +392,7 @@ export const PrayerMessagesView: React.FC = () => {
               </ul>
             ) : (
               <p className="text-xs text-slate-500 italic py-1">
-                لا توجد جمل مخصصة (يتم استخدام النص الافتراضي للتطبيق تلقائياً).
+                لحد ما تكتب رسالتك، هنبعتلك التذكير الافتراضي.
               </p>
             )}
           </div>
@@ -402,10 +402,10 @@ export const PrayerMessagesView: React.FC = () => {
             <div className="flex items-center gap-2 mb-3">
               <span className="w-2 h-2 rounded-full bg-emerald-400" />
               <h4 className="text-xs sm:text-sm font-bold text-slate-200">
-                نفسها (وقت أذان الصلاة تماماً)
+                وقت الأذان
               </h4>
               <span className="text-[11px] text-slate-500 mr-auto">
-                {azanMessages.length} {azanMessages.length === 1 ? 'جملة' : 'جمل'}
+                {azanMessages.length} {azanMessages.length === 1 ? 'رسالة' : 'رسائل'}
               </span>
             </div>
 
@@ -423,7 +423,7 @@ export const PrayerMessagesView: React.FC = () => {
                       type="button"
                       onClick={() => handleDelete(msg.id)}
                       disabled={deletingId === msg.id}
-                      title="حذف هذه الجملة"
+                      title="حذف الرسالة"
                       className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition shrink-0"
                     >
                       {deletingId === msg.id ? (
@@ -437,20 +437,20 @@ export const PrayerMessagesView: React.FC = () => {
               </ul>
             ) : (
               <p className="text-xs text-slate-500 italic py-1">
-                لا توجد جمل مخصصة (يتم استخدام النص الافتراضي للتطبيق تلقائياً).
+                لحد ما تكتب رسالتك، هنبعتلك التذكير الافتراضي.
               </p>
             )}
           </div>
 
-          {/* Section C: بعد (بعد الصلاة والمتابعة) */}
+          {/* Section C: بعد (متابعة بعد الأذان) */}
           <div className="p-3.5 sm:p-4 rounded-xl bg-slate-950/50 border border-slate-800/70">
             <div className="flex items-center gap-2 mb-3">
               <span className="w-2 h-2 rounded-full bg-teal-400" />
               <h4 className="text-xs sm:text-sm font-bold text-slate-200">
-                بعد (تذكيرات المتابعة بعد الصلاة كل ربع ساعة)
+                متابعة بعد الأذان
               </h4>
               <span className="text-[11px] text-slate-500 mr-auto">
-                {postMessages.length} {postMessages.length === 1 ? 'جملة' : 'جمل'}
+                {postMessages.length} {postMessages.length === 1 ? 'رسالة' : 'رسائل'}
               </span>
             </div>
 
@@ -468,7 +468,7 @@ export const PrayerMessagesView: React.FC = () => {
                       type="button"
                       onClick={() => handleDelete(msg.id)}
                       disabled={deletingId === msg.id}
-                      title="حذف هذه الجملة"
+                      title="حذف الرسالة"
                       className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition shrink-0"
                     >
                       {deletingId === msg.id ? (
@@ -482,7 +482,7 @@ export const PrayerMessagesView: React.FC = () => {
               </ul>
             ) : (
               <p className="text-xs text-slate-500 italic py-1">
-                لا توجد جمل مخصصة (يتم استخدام النص الافتراضي للتطبيق تلقائياً).
+                لحد ما تكتب رسالتك، هنبعتلك التذكير الافتراضي.
               </p>
             )}
           </div>

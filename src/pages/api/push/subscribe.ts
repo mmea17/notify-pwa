@@ -41,7 +41,7 @@ export const POST: APIRoute = async (context) => {
       userAgent
     ).run();
 
-    return new Response(JSON.stringify({ success: true, message: 'تم تفعيل الإشعارات لهذا الجهاز بنجاح' }), {
+    return new Response(JSON.stringify({ success: true, message: 'كده التذكيرات هتوصلك على الجهاز ده!' }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' }
     });

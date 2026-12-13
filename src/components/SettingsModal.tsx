@@ -68,11 +68,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, i
           onClose();
         }, 1200);
       } else {
-        alert('فشل حفظ الإعدادات');
+        alert('مقدرناش نحفظ اختياراتك. جرّب تاني.');
       }
     } catch (e) {
       console.error(e);
-      alert('حدث خطأ أثناء الحفظ');
+      alert('مقدرناش نحفظ التغييرات. جرّب تاني.');
     } finally {
       setLoading(false);
     }
@@ -86,7 +86,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, i
             <div className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
               <Compass className="w-4 h-4" />
             </div>
-            <h2 className="text-base sm:text-lg font-bold text-white">إعدادات الموقع ومواقيت الصلاة</h2>
+            <h2 className="text-base sm:text-lg font-bold text-white">مدينتك ومواقيت الصلاة</h2>
           </div>
           <button
             onClick={onClose}
@@ -135,7 +135,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, i
 
           {/* Calculation Method */}
           <div>
-            <label className="text-xs font-semibold text-slate-300 block mb-1">طريقة الحساب الفلكي</label>
+            <label className="text-xs font-semibold text-slate-300 block mb-1">طريقة حساب المواقيت</label>
             <select
               value={method}
               onChange={e => setMethod(e.target.value)}
@@ -182,7 +182,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, i
           <div className="pt-2 border-t border-slate-800">
             <h4 className="text-xs font-bold text-slate-200 mb-2 flex items-center gap-1.5">
               <BellRing className="w-3.5 h-3.5 text-teal-400" />
-              <span>إعدادات التنبيه التفاعلي الذكي</span>
+              <span>تحب نفكّرك إمتى؟</span>
             </h4>
             
             <div className="grid grid-cols-3 gap-2">
@@ -215,7 +215,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, i
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-400 block mb-1">إعادة التذكير (لسة)</label>
+                <label className="text-[11px] text-slate-400 block mb-1">تكرار المتابعة</label>
                 <select
                   value={snoozeMins}
                   onChange={e => setSnoozeMins(Number(e.target.value))}
@@ -232,7 +232,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, i
           <div className="flex items-center justify-between pt-4 border-t border-slate-800">
             {success ? (
               <span className="text-xs text-emerald-400 font-bold flex items-center gap-1">
-                <Check className="w-4 h-4" /> تم الحفظ بنجاح!
+                <Check className="w-4 h-4" /> حفظنا اختياراتك ✓
               </span>
             ) : <span />}
 

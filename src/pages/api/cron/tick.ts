@@ -150,7 +150,7 @@ async function handleCronTick(context: any) {
             const nextReminder = new Date(nowTime + snoozeMins * 60 * 1000).toISOString();
             const currentSnoozeCount = Number(row.snooze_count ?? 0) + 1;
 
-            let followUpBody = `مرت ${snoozeMins} دقيقة منذ التذكير السابق.. لا تدع الصلاة تفوتك! هل صليت الآن؟`;
+            let followUpBody = `لو لسه ما صليتش، خد لك دقايق للصلاة. ربنا يتقبّل منك 🤲`;
             try {
               const customMsg = await db.prepare(
                 'SELECT message_text FROM prayer_messages WHERE user_id = ? AND prayer = ? AND timing = "post" ORDER BY RANDOM() LIMIT 1'
@@ -161,7 +161,7 @@ async function handleCronTick(context: any) {
             } catch (e) {}
 
             await sendPushToUser(db, env, userId, {
-              title: `⏰ تذكير متابعة: صلاة ${prayerName}`,
+              title: `🕌 تذكير بصلاة ${prayerName}`,
               body: followUpBody,
               icon: '/icons/icon-192.png',
               badge: '/icons/icon-192.png',
@@ -175,7 +175,7 @@ async function handleCronTick(context: any) {
               },
               actions: [
                 { action: 'prayed', title: 'صليت ✅' },
-                { action: 'snooze_15', title: 'لسة (ذكرني بعد ربع ساعة) ⏰' }
+                { action: 'snooze_15', title: 'فكّرني بعد ١٥ د ⏰' }
               ]
             });
 
@@ -230,7 +230,7 @@ async function handleCronTick(context: any) {
         if (nowTime >= preWarningTimestamp && nowTime < prayerTimestamp) {
           const remindedPre = log ? Number(log.reminded_pre ?? 0) : 0;
           if (!remindedPre) {
-            let preBody = `باقي حوالي ${preMins} دقيقة على موعد أذان ${pInfo.nameAr} (${pInfo.timeFormatted}). استعد وتوضأ.`;
+            let preBody = `الأذان الساعة ${pInfo.timeFormatted}. قدامك حوالي ${preMins} دقيقة تتوضّى وتستعد بهدوء.`;
             try {
               const customMsg = await db.prepare(
                 'SELECT message_text FROM prayer_messages WHERE user_id = ? AND prayer = ? AND timing = "pre" ORDER BY RANDOM() LIMIT 1'
@@ -241,7 +241,7 @@ async function handleCronTick(context: any) {
             } catch (e) {}
 
             await sendPushToUser(db, env, userId, {
-              title: `🕌 اقتربت صلاة ${pInfo.nameAr}`,
+              title: `🕌 أذان ${pInfo.nameAr} قرب`,
               body: preBody,
               icon: '/icons/icon-192.png',
               badge: '/icons/icon-192.png',
@@ -270,7 +270,7 @@ async function handleCronTick(context: any) {
           const status = log ? (log.status as string) : 'pending';
 
           if (!remindedAzan && status !== 'prayed') {
-            let azanBody = `الله أكبر.. حان الآن موعد أذان صلاة ${pInfo.nameAr} (${pInfo.timeFormatted}). حيّ على الصلاة.`;
+            let azanBody = `الله أكبر، حيّ على الصلاة. سيب اللي في إيدك شوية وخد وقتك مع ربنا.`;
             try {
               const customMsg = await db.prepare(
                 'SELECT message_text FROM prayer_messages WHERE user_id = ? AND prayer = ? AND timing = "azan" ORDER BY RANDOM() LIMIT 1'
@@ -281,7 +281,7 @@ async function handleCronTick(context: any) {
             } catch (e) {}
 
             await sendPushToUser(db, env, userId, {
-              title: `🕌 حان الآن موعد أذان صلاة ${pInfo.nameAr}`,
+              title: `🕌 دلوقتي أذان ${pInfo.nameAr}`,
               body: azanBody,
               icon: '/icons/icon-192.png',
               badge: '/icons/icon-192.png',
@@ -295,7 +295,7 @@ async function handleCronTick(context: any) {
               },
               actions: [
                 { action: 'prayed', title: 'صليت ✅' },
-                { action: 'snooze_15', title: 'لسة (ذكرني بعد ربع ساعة) ⏰' }
+                { action: 'snooze_15', title: 'فكّرني بعد ١٥ د ⏰' }
               ]
             });
 
@@ -319,7 +319,7 @@ async function handleCronTick(context: any) {
           const status = log ? (log.status as string) : 'pending';
 
           if (!remindedPost && !remindedAzan && status !== 'prayed') {
-            let postBody = `حان موعد صلاة ${pInfo.nameAr} (${pInfo.timeFormatted}). هل أديت الفريضة؟`;
+            let postBody = `لو صلّيت، سجّلها من هنا. ولو لسه، يلا نصلّي 🤲`;
             try {
               const customMsg = await db.prepare(
                 'SELECT message_text FROM prayer_messages WHERE user_id = ? AND prayer = ? AND timing = "post" ORDER BY RANDOM() LIMIT 1'
@@ -330,7 +330,7 @@ async function handleCronTick(context: any) {
             } catch (e) {}
 
             await sendPushToUser(db, env, userId, {
-              title: `🕌 حان موعد صلاة ${pInfo.nameAr}`,
+              title: `🕌 صلّيت ${pInfo.nameAr}؟`,
               body: postBody,
               icon: '/icons/icon-192.png',
               badge: '/icons/icon-192.png',
@@ -344,7 +344,7 @@ async function handleCronTick(context: any) {
               },
               actions: [
                 { action: 'prayed', title: 'صليت ✅' },
-                { action: 'snooze_15', title: 'لسة (ذكرني بعد ربع ساعة) ⏰' }
+                { action: 'snooze_15', title: 'فكّرني بعد ١٥ د ⏰' }
               ]
             });
 
@@ -498,10 +498,10 @@ async function handleCronTick(context: any) {
               const isAthkar = (win.routine_type as string) === 'athkar' || (win.routine_type as string) === 'trackable';
               const msgs = poolMessages.results || [];
               let chosenMsgText = isHabit
-                ? `حان وقت ${win.name} 🎯.. خطوة يومية نحو هدفك، هل أنجزت اليوم؟`
+                ? `يلا نبدأ بدقيقتين بس! إيه أسهل خطوة تقدر تعملها دلوقتي؟`
                 : isAthkar
-                ? `حان موعد ${win.name} 📿.. تذكّر قراءتها لتنال الأجر والسكينة والحفظ.`
-                : `تذكير ${win.name}: حان وقت ذكر الله وتجديد النية ومواصلة التركيز في أهدافك ✨`;
+                ? `خد لك لحظة هدوء مع وِردك. ابدأ باللي تقدر عليه، وربنا يتقبّل منك.`
+                : `إيه أهم حاجة في إيدك دلوقتي؟ اقفل أي حاجة بتشتتك وكمّل من آخر خطوة.`;
               let chosenMsgId: string | null = null;
 
               if (msgs.length > 0) {
@@ -567,15 +567,15 @@ async function handleCronTick(context: any) {
                 actions: isHabit
                   ? [
                       { action: 'routine_done', title: 'أنجزت ✅' },
-                      { action: 'routine_snooze', title: 'لسة (ذكرني بعد ربع ساعة) ⏰' }
+                      { action: 'routine_snooze', title: 'فكّرني بعد ١٥ د ⏰' }
                     ]
                   : isAthkar
                   ? [
                       { action: 'routine_done', title: 'قرأت ✅' },
-                      { action: 'routine_snooze', title: 'لسة (ذكرني بعد ربع ساعة) ⏰' }
+                      { action: 'routine_snooze', title: 'فكّرني بعد ١٥ د ⏰' }
                     ]
                   : [
-                      { action: 'focused', title: 'مستمر بتركيز 💪' }
+                      { action: 'focused', title: 'مركّز 💪' }
                     ]
               };
 

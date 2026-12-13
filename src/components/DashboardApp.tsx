@@ -190,7 +190,7 @@ export const DashboardApp: React.FC<DashboardAppProps> = ({ user, settings: init
       if (res.ok) {
         alert(data.message || 'تم إرسال إشعار تجريبي!');
       } else {
-        alert(data.error || 'فشل إرسال الإشعار. تأكد من تفعيل الإشعارات أولاً.');
+        alert(data.error || 'اتأكد إن الإشعارات مفعّلة وجرّب تاني.');
       }
     } catch (e: any) {
       alert(e?.message);
@@ -217,7 +217,7 @@ export const DashboardApp: React.FC<DashboardAppProps> = ({ user, settings: init
         {isOffline && (
           <div className="mb-2 sm:mb-4 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs sm:text-sm font-medium flex items-center justify-center gap-2 animate-fade-in shrink-0">
             <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0" />
-            <span>أنت في وضع عدم الاتصال (Offline)</span>
+            <span>النت فاصل. راجع اتصالك عشان تقدر تسجّل تقدّمك.</span>
           </div>
         )}
 

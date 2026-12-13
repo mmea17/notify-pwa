@@ -71,7 +71,7 @@ export const Header: React.FC<HeaderProps> = ({
     const res = await subscribeUserToPush();
     setIsSubscribing(false);
     if (res.success) {
-      setToastMsg('تم تفعيل الإشعارات بنجاح على هذا الجهاز! 🎉');
+      setToastMsg('كده التذكيرات هتوصلك على الجهاز ده! 🎉');
       setPushStatus('active');
       setTimeout(() => setToastMsg(null), 4000);
     } else {
@@ -80,7 +80,7 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   const handleLogout = async () => {
-    if (confirm('هل ترغب بتسجيل الخروج؟')) {
+    if (confirm('تحب تسجّل خروجك؟')) {
       await fetch('/api/auth/logout', { method: 'POST' });
       window.location.href = '/login';
     }
@@ -90,7 +90,7 @@ export const Header: React.FC<HeaderProps> = ({
   const MAIN_NAV_ITEMS: Array<{ id: MainTab; label: string; icon: any; badge?: string }> = [
     { id: 'prayers', label: 'الفروض', icon: Clock },
     { id: 'routines', label: 'الروتين', icon: Sparkles },
-    { id: 'commitment', label: 'الالتزام', icon: Flame }
+    { id: 'commitment', label: 'تقدّمي', icon: Flame }
   ];
 
   // Sub-Navigation Tabs Map for each Main Tab
@@ -102,7 +102,7 @@ export const Header: React.FC<HeaderProps> = ({
     routines: [
       { id: 'athkar', label: 'الأوراد', icon: Sparkles },
       { id: 'habits', label: 'العادات', icon: Target },
-      { id: 'continuous', label: 'الفترات', icon: Repeat }
+      { id: 'continuous', label: 'التركيز', icon: Repeat }
     ],
     commitment: [
       { id: 'prayers', label: 'الفروض', icon: CalendarDays },

@@ -10,14 +10,14 @@ export const POST: APIRoute = async (context) => {
     const { email, password, name, countryName, cityName } = body;
 
     if (!email || !password || !name) {
-      return new Response(JSON.stringify({ error: 'يرجى إدخال جميع البيانات المطلوبة' }), {
+      return new Response(JSON.stringify({ error: 'كمّل البيانات المطلوبة عشان نبدأ.' }), {
         status: 400,
         headers: { 'Content-Type': 'application/json' }
       });
     }
 
     if (password.length < 6) {
-      return new Response(JSON.stringify({ error: 'كلمة المرور يجب أن لا تقل عن 6 أحرف' }), {
+      return new Response(JSON.stringify({ error: 'اختار كلمة مرور من 6 أحرف على الأقل.' }), {
         status: 400,
         headers: { 'Content-Type': 'application/json' }
       });
@@ -28,7 +28,7 @@ export const POST: APIRoute = async (context) => {
     // Check existing
     const existing = await db.prepare('SELECT id FROM users WHERE email = ?').bind(cleanEmail).first();
     if (existing) {
-      return new Response(JSON.stringify({ error: 'البريد الإلكتروني مسجل مسبقاً' }), {
+      return new Response(JSON.stringify({ error: 'الإيميل ده له حساب بالفعل. جرّب تسجّل دخولك.' }), {
         status: 409,
         headers: { 'Content-Type': 'application/json' }
       });
@@ -86,23 +86,23 @@ export const POST: APIRoute = async (context) => {
       // Morning Messages
       db.prepare(`
         INSERT INTO message_pools (id, user_id, window_id, message_text, category)
-        VALUES (?, ?, ?, '🎯 هل ما زلت تعمل على هدفك الأساسي لهذا اليوم؟ لا تدع المشتتات تسرق وقتك!', 'focus')
+        VALUES (?, ?, ?, '🎯 إيه أهم حاجة عايز تخلّصها النهارده؟ اختار خطوة واحدة وابدأ بيها.', 'focus')
       `).bind('msg-1-' + Date.now(), userId, winMorningId),
 
       db.prepare(`
         INSERT INTO message_pools (id, user_id, window_id, message_text, category)
-        VALUES (?, ?, ?, '💧 وقفة سريعة: اشرب كوب ماء وافرد ظهرك وخذ نفساً عميقاً.', 'health')
+        VALUES (?, ?, ?, '💧 افرد ضهرك، خد نفس عميق واشرب شوية ميّه. يلا نكمّل!', 'health')
       `).bind('msg-2-' + Date.now(), userId, winMorningId),
 
       db.prepare(`
         INSERT INTO message_pools (id, user_id, window_id, message_text, category)
-        VALUES (?, ?, ?, '✨ لا حول ولا قوة إلا بالله، كنز من كنوز الجنة. جدد نيتك وتوكلك على الله.', 'dhikr')
+        VALUES (?, ?, ?, '✨ لحظة للذِكر وسط يومك. لا حول ولا قوة إلا بالله.', 'dhikr')
       `).bind('msg-3-' + Date.now(), userId, winMorningId),
 
       // Evening Messages
       db.prepare(`
         INSERT INTO message_pools (id, user_id, window_id, message_text, category)
-        VALUES (?, ?, ?, '🌙 راجع إنجازات يومك واشكر الله عليها، واستعد ليوم غد بنشاط.', 'goal')
+        VALUES (?, ?, ?, '🌙 إيه حاجة حلوة حصلت النهارده؟ افتكرها واحمد ربنا عليها قبل ما تنام.', 'goal')
       `).bind('msg-4-' + Date.now(), userId, winEveningId),
 
       db.prepare(`
@@ -135,7 +135,7 @@ export const POST: APIRoute = async (context) => {
       headers: { 'Content-Type': 'application/json' }
     });
   } catch (error: any) {
-    return new Response(JSON.stringify({ error: error?.message || 'حدث خطأ أثناء إنشاء الحساب' }), {
+    return new Response(JSON.stringify({ error: error?.message || 'مقدرناش نعمل الحساب دلوقتي. جرّب تاني.' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' }
     });

@@ -39,7 +39,7 @@ export const PushBanner: React.FC<PushBannerProps> = ({ onSubscribed }) => {
       setStatus('active');
       if (onSubscribed) onSubscribed();
     } else {
-      setError(res.error || 'فشل تفعيل الإشعارات');
+      setError(res.error || 'مقدرناش نفعّل الإشعارات. جرّب تاني.');
     }
   };
 
@@ -55,14 +55,14 @@ export const PushBanner: React.FC<PushBannerProps> = ({ onSubscribed }) => {
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-base sm:text-lg font-bold text-white">
-                فعّل الإشعارات التفاعلية على هذا الجهاز الآن 🚀
+                خلّينا نفكّرك في الوقت المناسب
               </h3>
               <span className="hidden sm:inline-flex px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/20 text-emerald-300">
-                أزرار تفاعل فورية
+                ردّ من الإشعار
               </span>
             </div>
             <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl leading-relaxed">
-              لتصلك تذكيرات الصلاة مع خيارات الرد المباشر (<span className="text-emerald-400 font-semibold">صليت ✅</span> أو <span className="text-amber-400 font-semibold">لسة ⏰</span>)، وتنبيهات محاربة التشتت في فترات اليوم المختلفة.
+              فعّل الإشعارات عشان تفتكر صلاتك وعاداتك. وقت الصلاة تقدر تختار (<span className="text-emerald-400 font-semibold">صليت ✅</span> أو <span className="text-amber-400 font-semibold">فكّرني بعد ١٥ د ⏰</span>) من الإشعار نفسه.
             </p>
           </div>
         </div>
@@ -78,7 +78,7 @@ export const PushBanner: React.FC<PushBannerProps> = ({ onSubscribed }) => {
             ) : (
               <Bell className="w-4 h-4 text-slate-950" />
             )}
-            <span>{loading ? 'جاري التفعيل والربط...' : 'تفعيل الإشعارات بنقرة واحدة'}</span>
+            <span>{loading ? 'بنفَعّل الإشعارات…' : 'فعّل الإشعارات'}</span>
           </button>
         </div>
       </div>
