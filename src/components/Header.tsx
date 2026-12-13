@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   Bell,
-  Settings,
+  CalendarCheck, Settings,
   LogOut,
   Send,
   Smartphone,
@@ -129,7 +129,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* User Info & Actions */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1 sm:gap-3">
           {/* Device Push Status Pill */}
           {pushStatus === 'active' ? (
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-medium">
@@ -142,12 +142,12 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           ) : pushStatus === 'inactive' ? (
             <button
-              onClick={handleQuickEnable}
+              aria-label="فعّل الإشعارات" onClick={handleQuickEnable}
               disabled={isSubscribing}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 hover:bg-amber-500/20 transition text-xs font-semibold"
             >
               <Bell className="w-3.5 h-3.5" />
-              <span>{isSubscribing ? 'جاري التفعيل...' : 'تفعيل الإشعارات هنا'}</span>
+              <span className="hidden sm:inline">{isSubscribing ? 'جاري التفعيل...' : 'تفعيل الإشعارات هنا'}</span>
             </button>
           ) : null}
 
@@ -161,6 +161,10 @@ export const Header: React.FC<HeaderProps> = ({
             <span className="hidden sm:inline">تجربة إشعار</span>
           </button>
 
+          <button title="راجع يومك" aria-label="راجع يومك" onClick={()=>window.dispatchEvent(new Event('daily-review'))}
+            className="rounded-lg border border-teal-500/30 bg-teal-500/10 text-teal-300 p-2 hover:bg-teal-500/20">
+            <CalendarCheck className="w-4 h-4"/>
+          </button>
           {/* Settings Button */}
           <button
             onClick={onOpenSettings}

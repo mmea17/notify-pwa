@@ -1,3 +1,4 @@
+import { progress } from '@/lib/progress';
 import type { APIRoute } from 'astro';
 import { getDB } from '@/lib/db';
 import { getCurrentSession } from '@/lib/auth';
@@ -52,21 +53,6 @@ export const GET: APIRoute = async (context) => {
     if (monthLogsResult.results) {
       for (const row of monthLogsResult.results) {
         monthLogMap.set(`${row.date}-${row.prayer}`, row);
-      }
-    }
-
-    // 2. Fetch all-time prayer logs for calculating streaks
-    const allLogsResult = await db.prepare(`
-      SELECT date, prayer, status, scheduled_time
-      FROM prayers_log
-      WHERE user_id = ?
-      ORDER BY date DESC
-    `).bind(userId).all();
-
-    const allLogMap = new Map<string, string>();
-    if (allLogsResult.results) {
-      for (const row of allLogsResult.results) {
-        allLogMap.set(`${row.date}-${row.prayer}`, row.status as string);
       }
     }
 
@@ -153,87 +139,15 @@ export const GET: APIRoute = async (context) => {
       });
     }
 
-    // 4. Calculate Current Global Streak & Per-Prayer Streaks
-    // We trace backwards from today's prayers up to 60 days in the past
-    let currentGlobalStreak = 0;
-    let globalStreakBroken = false;
-
-    // Per-prayer streaks
-    const prayerStreaks: Record<string, number> = {
-      fajr: 0,
-      dhuhr: 0,
-      asr: 0,
-      maghrib: 0,
-      isha: 0
-    };
-    const prayerStreakBroken: Record<string, boolean> = {
-      fajr: false,
-      dhuhr: false,
-      asr: false,
-      maghrib: false,
-      isha: false
-    };
-
-    // Calculate prayer times for past days to verify whether each prayer passed and was prayed
-    for (let i = 0; i < 90; i++) {
-      const pastDateObj = new Date(nowTime - i * 24 * 60 * 60 * 1000);
-      const pastDateStr = getLocalDateString(pastDateObj, userTimezone);
-      const pastLocalDate = getLocalDateInTimezone(pastDateObj, userTimezone);
-
-      const pastPrayers = calculateDailyPrayers(
-        settings.latitude,
-        settings.longitude,
-        settings.calculation_method,
-        settings.madhab,
-        pastDateObj,
-        settings.pre_prayer_mins,
-        settings.post_prayer_mins,
-        userTimezone
-      );
-
-      // Check prayers in reverse order: isha, maghrib, asr, dhuhr, fajr
-      const revKeys = ['isha', 'maghrib', 'asr', 'dhuhr', 'fajr'] as const;
-
-      for (const pKey of revKeys) {
-        const pInfo = pastPrayers[pKey];
-        const hasPassed = pastDateStr < todayStr || (pastDateStr === todayStr && pInfo.timestamp <= nowTime);
-
-        // Global streak check (both on-time 'prayed' and 'qadaa' keep the streak alive!)
-        if (hasPassed && !globalStreakBroken) {
-          const status = allLogMap.get(`${pastDateStr}-${pKey}`);
-          if (status === 'prayed' || status === 'qadaa') {
-            currentGlobalStreak++;
-          } else {
-            globalStreakBroken = true;
-          }
-        }
-
-        // Per-prayer streak check
-        if (hasPassed && !prayerStreakBroken[pKey]) {
-          const status = allLogMap.get(`${pastDateStr}-${pKey}`);
-          if (status === 'prayed' || status === 'qadaa') {
-            prayerStreaks[pKey]++;
-          } else {
-            prayerStreakBroken[pKey] = true;
-          }
-        }
-      }
-
-      // If all streaks are broken, no need to go further in the past
-      if (globalStreakBroken && Object.values(prayerStreakBroken).every(v => v === true)) {
-        break;
-      }
+    const result = await progress(db,userId,todayStr,userTimezone);
+    const currentGlobalStreak = result.prayerRun.current;
+    const prayerStreaks = Object.fromEntries(PRAYER_KEYS.map(k=>[k,result.stats[k].current]));
+    const maxStreak = Math.max(Number(settings.max_streak || 0),result.prayerRun.best);
+    if(maxStreak>Number(settings.max_streak||0)){
+      await db.prepare('UPDATE user_settings SET max_streak=MAX(COALESCE(max_streak,0),?) WHERE user_id=?')
+        .bind(maxStreak,userId).run();
     }
 
-    // 5. Update and retrieve max_streak
-    let maxStreak = Number(settings.max_streak || 0);
-    if (currentGlobalStreak > maxStreak) {
-      maxStreak = currentGlobalStreak;
-      await db.prepare('UPDATE user_settings SET max_streak = ? WHERE user_id = ?')
-        .bind(maxStreak, userId).run();
-    }
-
-    // Format month title (e.g. "نوفمبر 2026")
     const monthFormatter = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
       timeZone: userTimezone,
       month: 'long',
@@ -248,6 +162,7 @@ export const GET: APIRoute = async (context) => {
       firstDayOfWeekIndex, // 0 = Saturday, 1 = Sunday, etc.
       daysInMonth,
       todayStr,
+      activity: result.general,
       currentStreak: currentGlobalStreak,
       maxStreak,
       prayerStreaks,

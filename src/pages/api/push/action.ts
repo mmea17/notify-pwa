@@ -1,3 +1,4 @@
+import { saveRoutine, savePrayer, validDay, prayers } from '@/lib/progress';
 import type { APIRoute } from 'astro';
 import { getDB } from '@/lib/db';
 import { getCurrentSession } from '@/lib/auth';
@@ -27,32 +28,15 @@ export const POST: APIRoute = async (context) => {
 
     const userSettings = await db.prepare('SELECT country FROM user_settings WHERE user_id = ?').bind(userId).first();
     const userTz = getCountryTimezone((userSettings?.country as string) || 'مصر');
-    const todayStr = getLocalDateString(new Date(), userTz);
-    const prayerKey = data?.prayer || 'prayer';
-
+    const localDay = getLocalDateString(new Date(), userTz);
+    const todayStr = validDay(data?.date,localDay) ? data.date : localDay;
+    const prayerKey = data?.prayer;
+    if (action==='snooze' || action==='snooze_15') {
+      if(!prayers.includes(prayerKey)) return new Response(null,{status:400});
+    }
     if (action === 'prayed') {
-      const logId = data?.prayerId || `prayer-${userId}-${todayStr}-${prayerKey}`;
-      await db.prepare(`
-        INSERT INTO prayers_log (id, user_id, date, prayer, status, scheduled_time, responded_at, next_reminder_at)
-        VALUES (?, ?, ?, ?, 'prayed', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, NULL)
-        ON CONFLICT(user_id, date, prayer) DO UPDATE SET
-          status = 'prayed',
-          responded_at = CURRENT_TIMESTAMP,
-          next_reminder_at = NULL
-      `).bind(logId, userId, todayStr, prayerKey).run();
-
-      // If a specific prayerId was passed and differs from logId, update it too
-      if (data?.prayerId && data.prayerId !== logId) {
-        await db.prepare(`
-          UPDATE prayers_log
-          SET status = 'prayed',
-              responded_at = CURRENT_TIMESTAMP,
-              next_reminder_at = NULL
-          WHERE id = ?
-        `).bind(data.prayerId).run();
-      }
-
-      // History
+      if (!prayers.includes(prayerKey)) return new Response(null,{status:400});
+      await savePrayer(db,userId,prayerKey,todayStr,localDay,'prayed',null,true);
       const histId = 'hist-' + Date.now();
       await db.prepare(`
         INSERT INTO notifications_history (id, user_id, type, title, body, action_taken)
@@ -73,18 +57,8 @@ export const POST: APIRoute = async (context) => {
         ON CONFLICT(user_id, date, prayer) DO UPDATE SET
           status = 'snoozed',
           snooze_count = prayers_log.snooze_count + 1,
-          next_reminder_at = ?
+          next_reminder_at = ? WHERE prayers_log.status NOT IN ('prayed','qadaa')
       `).bind(logId, userId, todayStr, prayerKey, nextTime, nextTime).run();
-
-      if (data?.prayerId && data.prayerId !== logId) {
-        await db.prepare(`
-          UPDATE prayers_log
-          SET status = 'snoozed',
-              snooze_count = snooze_count + 1,
-              next_reminder_at = ?
-          WHERE id = ?
-        `).bind(nextTime, data.prayerId).run();
-      }
 
       // Log snooze to history
       const histId = 'hist-' + Date.now();
@@ -99,16 +73,7 @@ export const POST: APIRoute = async (context) => {
     if (action === 'routine_done') {
       const routineId = data?.routineId;
       if (routineId) {
-        const logId = `rotlog-${userId}-${todayStr}-${routineId}`;
-        await db.prepare(`
-          INSERT INTO routines_log (id, user_id, routine_id, date, status, completed_at, next_reminder_at)
-          VALUES (?, ?, ?, ?, 'completed', NULL, NULL)
-          ON CONFLICT(user_id, routine_id, date) DO UPDATE SET
-            status = 'completed',
-            completed_at = NULL,
-            next_reminder_at = NULL
-        `).bind(logId, userId, routineId, todayStr).run();
-
+        await saveRoutine(db,userId,routineId,todayStr,localDay,true);
         const histId = 'hist-' + Date.now();
         const isHabit = data?.routineType === 'habit';
         const actionTitle = isHabit ? 'تأكيد إنجاز العادة' : 'تأكيد إنجاز الورد';
@@ -136,7 +101,7 @@ export const POST: APIRoute = async (context) => {
           ON CONFLICT(user_id, routine_id, date) DO UPDATE SET
             status = 'snoozed',
             reminded_count = routines_log.reminded_count + 1,
-            next_reminder_at = ?
+            next_reminder_at = ? WHERE routines_log.status!='completed'
         `).bind(logId, userId, routineId, todayStr, nextTime, nextTime).run();
       }
       return new Response(JSON.stringify({ success: true, status: 'snoozed' }), { status: 200 });

@@ -16,7 +16,7 @@ export function getDB(context: APIContext): D1Database {
   }
   // @ts-ignore
   if (context.platform?.env?.DB) {
-    return context.platform.env.DB;
+    return (context as APIContext & {platform:{env:Env}}).platform.env.DB;
   }
   throw new Error('D1 Database binding (DB) is not available. Ensure platformProxy is enabled in astro.config.mjs or running via wrangler.');
 }

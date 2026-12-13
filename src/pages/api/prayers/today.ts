@@ -1,3 +1,4 @@
+import { prayers, validDay, savePrayer } from '@/lib/progress';
 import type { APIRoute } from 'astro';
 import { getDB } from '@/lib/db';
 import { getCurrentSession } from '@/lib/auth';
@@ -125,26 +126,17 @@ export const POST: APIRoute = async (context) => {
     const userTimezone = getCountryTimezone(session.settings.country);
     const todayStr = getLocalDateString(new Date(), userTimezone);
     const targetDateStr = (bodyDate && /^\d{4}-\d{2}-\d{2}$/.test(bodyDate)) ? bodyDate : todayStr;
-    const logId = `prayer-${session.user.id}-${targetDateStr}-${prayer}`;
-    const finalReason = status === 'qadaa' ? (delay_reason?.trim() || null) : null;
-
-    // Only update this specific prayer on the selected date
-    await db.prepare(`
-      INSERT INTO prayers_log (id, user_id, date, prayer, status, scheduled_time, responded_at, next_reminder_at, delay_reason)
-      VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, NULL, ?)
-      ON CONFLICT(user_id, date, prayer) DO UPDATE SET
-        status = excluded.status,
-        responded_at = CURRENT_TIMESTAMP,
-        next_reminder_at = NULL,
-        delay_reason = excluded.delay_reason
-    `).bind(logId, session.user.id, targetDateStr, prayer, status || 'prayed', finalReason).run();
+    if (!prayers.includes(prayer) || !validDay(targetDateStr,todayStr) ||
+        !['prayed','qadaa','pending'].includes(status || 'prayed')) return new Response(null,{status:400});
+    await savePrayer(db, session.user.id, prayer, targetDateStr,todayStr,status || 'prayed',
+      status === 'qadaa' ? delay_reason?.trim() || null : null);
 
     return new Response(JSON.stringify({
       success: true,
       date: targetDateStr,
       prayer,
       status: status || 'prayed',
-      delayReason: finalReason
+      delayReason: status === 'qadaa' ? delay_reason?.trim() || null : null
     }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' }

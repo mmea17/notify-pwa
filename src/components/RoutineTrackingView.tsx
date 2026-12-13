@@ -236,7 +236,7 @@ export const RoutineTrackingView: React.FC<RoutineTrackingViewProps> = () => {
             <span>بقالك كام يوم مواظب؟</span>
           </h3>
           <span className="text-xs text-slate-400">
-            {routines?.length || 0} أوراد وعادات نشطة
+            {routines?.filter((r:any)=>r.is_active).length || 0} أوراد وعادات نشطة
           </span>
         </div>
 
@@ -269,7 +269,7 @@ export const RoutineTrackingView: React.FC<RoutineTrackingViewProps> = () => {
                     </div>
                     <div className="text-sm sm:text-base font-black text-white flex items-center gap-1.5 mt-0.5">
                       <span>{streak} {streak === 1 ? 'يوم' : streak <= 10 ? 'أيام' : 'يوم'}</span>
-                      {streak > 0 && <span className="text-xs">🔥</span>}
+                      <span className="text-xs">🏆 {data?.records?.[routine.id] ?? 0}</span>
                     </div>
                   </div>
                 </div>

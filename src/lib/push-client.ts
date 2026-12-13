@@ -74,7 +74,7 @@ export async function subscribeUserToPush(deviceName?: string): Promise<{ succes
       const convertedVapidKey = urlBase64ToUint8Array(vapidData.publicKey);
       subscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: convertedVapidKey
+        applicationServerKey: new Uint8Array(convertedVapidKey)
       });
     }
 

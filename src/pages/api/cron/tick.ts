@@ -1,7 +1,8 @@
 import type { APIRoute } from 'astro';
 import { getDB, getEnv } from '@/lib/db';
 import { calculateDailyPrayers } from '@/lib/prayer';
-import { sendPushToUser } from '@/lib/push';
+import { sendDaily,sendReminder } from '@/lib/delivery';
+import { minuteAt,summaryTime } from '@/lib/summaryTime';
 import { getCountryTimezone } from '@/lib/countries';
 
 export const GET: APIRoute = async (context) => {
@@ -33,11 +34,14 @@ async function handleCronTick(context: any) {
     const nowIso = now.toISOString();
 
     // Get all users who have active push subscriptions
+    if(now.getUTCMinutes()===0) {
+      await db.prepare("DELETE FROM reminder_delivery WHERE day < date(?,'-7 days')").bind(nowIso).run();
+    }
     const activeUsers = await db.prepare(`
       SELECT DISTINCT u.id as user_id, u.name,
              st.country, st.city, st.latitude, st.longitude,
              st.calculation_method, st.madhab, st.pre_prayer_mins,
-             st.post_prayer_mins, st.snooze_interval_mins
+             st.post_prayer_mins, st.snooze_interval_mins, st.summary_mode, st.summary_minutes, st.summary_enabled
       FROM users u
       JOIN subscriptions sub ON sub.user_id = u.id
       JOIN user_settings st ON st.user_id = u.id
@@ -99,11 +103,24 @@ async function handleCronTick(context: any) {
       // ========================================================
       // 1. CHECK ALL PENDING / UNANSWERED / SNOOZED REMINDERS
       // ========================================================
-      // Any prayer that has not been confirmed ('prayed') whose reminder interval has arrived
+      // Once per local date. A temporary fallback never changes the saved preference.
+      const isha=minuteAt(dailyPrayers.isha.timestamp,userTz);
+      const due=summaryTime(isha,String(user.summary_mode),Number(user.summary_minutes ?? 1320)).minute;
+      if (user.summary_enabled && nowTime>dailyPrayers.isha.timestamp && due>isha && minuteAt(nowTime,userTz)>=due) {
+        try {
+          if(await sendDaily(db,env,userId,todayStr,userTz,dailyPrayers,nowTime)) {
+            notificationsDispatched++;
+            dispatchDetails.push({user:user.name,type:'daily_summary'});
+          }
+        } catch(error) {
+          console.error('Daily summary failed',error);
+        }
+      }
+
       const pendingFollowUps = await db.prepare(`
         SELECT * FROM prayers_log
         WHERE user_id = ?
-          AND status != 'prayed'
+          AND status NOT IN ('prayed','qadaa')
           AND next_reminder_at IS NOT NULL
           AND next_reminder_at <= ?
       `).bind(userId, nowIso).all();
@@ -153,14 +170,14 @@ async function handleCronTick(context: any) {
             let followUpBody = `لو لسه ما صليتش، خد لك دقايق للصلاة. ربنا يتقبّل منك 🤲`;
             try {
               const customMsg = await db.prepare(
-                'SELECT message_text FROM prayer_messages WHERE user_id = ? AND prayer = ? AND timing = "post" ORDER BY RANDOM() LIMIT 1'
+                'SELECT message_text FROM prayer_messages WHERE user_id = ? AND prayer = ? AND timing = \'post\' ORDER BY RANDOM() LIMIT 1'
               ).bind(userId, prayerKey).first();
               if (customMsg && customMsg.message_text) {
                 followUpBody = customMsg.message_text as string;
               }
             } catch (e) {}
 
-            await sendPushToUser(db, env, userId, {
+            if (!await sendReminder(db,env,userId,logDate,userTz,'follow:'+row.next_reminder_at, {
               title: `🕌 تذكير بصلاة ${prayerName}`,
               body: followUpBody,
               icon: '/icons/icon-192.png',
@@ -177,7 +194,7 @@ async function handleCronTick(context: any) {
                 { action: 'prayed', title: 'صليت ✅' },
                 { action: 'snooze_15', title: 'فكّرني بعد ١٥ د ⏰' }
               ]
-            });
+            })) continue;
 
             await db.prepare(`
               UPDATE prayers_log
@@ -217,7 +234,7 @@ async function handleCronTick(context: any) {
         const logId = `prayer-${userId}-${todayStr}-${pKey}`;
 
         // If user already marked as prayed, skip all notifications for this prayer
-        if (log && log.status === 'prayed') {
+        if (log && ['prayed','qadaa'].includes(log.status)) {
           continue;
         }
 
@@ -233,14 +250,14 @@ async function handleCronTick(context: any) {
             let preBody = `الأذان الساعة ${pInfo.timeFormatted}. قدامك حوالي ${preMins} دقيقة تتوضّى وتستعد بهدوء.`;
             try {
               const customMsg = await db.prepare(
-                'SELECT message_text FROM prayer_messages WHERE user_id = ? AND prayer = ? AND timing = "pre" ORDER BY RANDOM() LIMIT 1'
+                'SELECT message_text FROM prayer_messages WHERE user_id = ? AND prayer = ? AND timing = \'pre\' ORDER BY RANDOM() LIMIT 1'
               ).bind(userId, pKey).first();
               if (customMsg && customMsg.message_text) {
                 preBody = customMsg.message_text as string;
               }
             } catch (e) {}
 
-            await sendPushToUser(db, env, userId, {
+            if (!await sendReminder(db,env,userId,todayStr,userTz,'pre', {
               title: `🕌 أذان ${pInfo.nameAr} قرب`,
               body: preBody,
               icon: '/icons/icon-192.png',
@@ -251,7 +268,7 @@ async function handleCronTick(context: any) {
                 prayer: pKey,
                 url: '/'
               }
-            });
+            })) continue;
 
             await db.prepare(`
               INSERT INTO prayers_log (id, user_id, date, prayer, status, scheduled_time, reminded_pre)
@@ -273,14 +290,14 @@ async function handleCronTick(context: any) {
             let azanBody = `الله أكبر، حيّ على الصلاة. سيب اللي في إيدك شوية وخد وقتك مع ربنا.`;
             try {
               const customMsg = await db.prepare(
-                'SELECT message_text FROM prayer_messages WHERE user_id = ? AND prayer = ? AND timing = "azan" ORDER BY RANDOM() LIMIT 1'
+                'SELECT message_text FROM prayer_messages WHERE user_id = ? AND prayer = ? AND timing = \'azan\' ORDER BY RANDOM() LIMIT 1'
               ).bind(userId, pKey).first();
               if (customMsg && customMsg.message_text) {
                 azanBody = customMsg.message_text as string;
               }
             } catch (e) {}
 
-            await sendPushToUser(db, env, userId, {
+            if (!await sendReminder(db,env,userId,todayStr,userTz,'azan', {
               title: `🕌 دلوقتي أذان ${pInfo.nameAr}`,
               body: azanBody,
               icon: '/icons/icon-192.png',
@@ -297,7 +314,7 @@ async function handleCronTick(context: any) {
                 { action: 'prayed', title: 'صليت ✅' },
                 { action: 'snooze_15', title: 'فكّرني بعد ١٥ د ⏰' }
               ]
-            });
+            })) continue;
 
             // Schedule the first follow-up reminder after snoozeMins (15 minutes)
             const nextReminder = new Date(nowTime + snoozeMins * 60 * 1000).toISOString();
@@ -322,14 +339,14 @@ async function handleCronTick(context: any) {
             let postBody = `لو صلّيت، سجّلها من هنا. ولو لسه، يلا نصلّي 🤲`;
             try {
               const customMsg = await db.prepare(
-                'SELECT message_text FROM prayer_messages WHERE user_id = ? AND prayer = ? AND timing = "post" ORDER BY RANDOM() LIMIT 1'
+                'SELECT message_text FROM prayer_messages WHERE user_id = ? AND prayer = ? AND timing = \'post\' ORDER BY RANDOM() LIMIT 1'
               ).bind(userId, pKey).first();
               if (customMsg && customMsg.message_text) {
                 postBody = customMsg.message_text as string;
               }
             } catch (e) {}
 
-            await sendPushToUser(db, env, userId, {
+            if (!await sendReminder(db,env,userId,todayStr,userTz,'post', {
               title: `🕌 صلّيت ${pInfo.nameAr}؟`,
               body: postBody,
               icon: '/icons/icon-192.png',
@@ -346,7 +363,7 @@ async function handleCronTick(context: any) {
                 { action: 'prayed', title: 'صليت ✅' },
                 { action: 'snooze_15', title: 'فكّرني بعد ١٥ د ⏰' }
               ]
-            });
+            })) continue;
 
             const nextReminder = new Date(nowTime + snoozeMins * 60 * 1000).toISOString();
             await db.prepare(`
@@ -548,7 +565,7 @@ async function handleCronTick(context: any) {
                 );
               }
 
-              await db.batch(updateBatch);
+
 
               const pushPayload: any = {
                 title: isHabit ? `${win.name} 🎯` : (isAthkar ? `${win.name} 📿` : `${win.name} ⏱️`),
@@ -579,7 +596,9 @@ async function handleCronTick(context: any) {
                     ]
               };
 
-              await sendPushToUser(db, env, userId, pushPayload);
+              const slot='window:'+(routineLog?.last_reminded_at || win.last_sent_at || 'initial');
+              if(!await sendReminder(db,env,userId,todayStr,userTz,slot,pushPayload)) continue;
+              await db.batch(updateBatch);
 
               notificationsDispatched++;
               dispatchDetails.push({ user: user.name, type: isTrackable ? 'routine_trackable' : 'window_message', window: win.name });

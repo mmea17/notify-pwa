@@ -16,7 +16,7 @@ export async function hashPassword(password: string, saltHex?: string): Promise<
   const derivedBits = await crypto.subtle.deriveBits(
     {
       name: 'PBKDF2',
-      salt: salt,
+      salt: new Uint8Array(salt),
       iterations: 100000,
       hash: 'SHA-256'
     },
@@ -70,6 +70,10 @@ export interface UserSession {
     post_prayer_mins: number;
     snooze_interval_mins: number;
     sound_enabled: number;
+    max_streak: number;
+    summary_enabled: number;
+    summary_mode: string;
+    summary_minutes: number;
   };
   sessionId: string;
 }
@@ -86,7 +90,7 @@ export async function getCurrentSession(context: APIContext, db: D1Database): Pr
            u.id as user_id, u.email, u.name, u.created_at,
            st.country, st.city, st.latitude, st.longitude, 
            st.calculation_method, st.madhab, st.pre_prayer_mins,
-           st.post_prayer_mins, st.snooze_interval_mins, st.sound_enabled
+           st.post_prayer_mins, st.snooze_interval_mins, st.sound_enabled, st.max_streak, st.summary_enabled, st.summary_mode, st.summary_minutes
     FROM sessions s
     JOIN users u ON u.id = s.user_id
     LEFT JOIN user_settings st ON st.user_id = u.id
@@ -116,6 +120,10 @@ export async function getCurrentSession(context: APIContext, db: D1Database): Pr
       pre_prayer_mins: Number(sessionResult.pre_prayer_mins ?? 15),
       post_prayer_mins: Number(sessionResult.post_prayer_mins ?? 15),
       snooze_interval_mins: Number(sessionResult.snooze_interval_mins ?? 15),
+      max_streak: Number(sessionResult.max_streak || 0),
+      summary_enabled: Number(sessionResult.summary_enabled ?? 1),
+      summary_mode: String(sessionResult.summary_mode || 'fixed'),
+      summary_minutes: Number(sessionResult.summary_minutes ?? 1320),
       sound_enabled: Number(sessionResult.sound_enabled ?? 1)
     }
   };

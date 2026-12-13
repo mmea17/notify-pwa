@@ -126,6 +126,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // C. API GET Requests (/api/*)
+  if (url.pathname === '/api/review') return;
   if (url.pathname.startsWith('/api/')) {
     event.respondWith(
       (async () => {
@@ -222,7 +223,7 @@ self.addEventListener('notificationclick', (event) => {
       (async () => {
         try {
           // Send user response to backend API in the background
-          await fetch('/api/push/action', {
+          const response = await fetch('/api/push/action', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -231,6 +232,8 @@ self.addEventListener('notificationclick', (event) => {
               timestamp: Date.now()
             })
           });
+
+          if (!response.ok) throw new Error('Action could not be saved');
 
           // Show immediate feedback to user confirming their action
           let feedbackTitle = 'تم تسجيل ردك ✅';
@@ -271,6 +274,11 @@ self.addEventListener('notificationclick', (event) => {
           });
         } catch (err) {
           console.error('Error handling notification action:', err);
+          await self.registration.showNotification('راجع تسجيلك', {
+            body: 'مقدرناش نتأكد إن ردّك اتحفظ. افتح التطبيق وراجع يومك.',
+            data: {type: 'daily_summary', date: data.date, url: '/#review/' + (data.date || '')},
+            dir: 'rtl', lang: 'ar'
+          });
         }
       })()
     );
@@ -283,6 +291,10 @@ self.addEventListener('notificationclick', (event) => {
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
       for (const client of windowClients) {
         if (client.url.includes(self.location.origin) && 'focus' in client) {
+          if (data.type === 'daily_summary') {
+            if (new URL(client.url).pathname !== '/') continue;
+            client.postMessage({type:'daily-review', date:data.date});
+          }
           return client.focus();
         }
       }

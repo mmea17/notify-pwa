@@ -21,7 +21,7 @@ export const LoginForm: React.FC = () => {
 
       const data = await res.json();
       if (res.ok && data.success) {
-        window.location.href = '/';
+        window.location.href = /^#review\/\d{4}-\d{2}-\d{2}$/.test(location.hash) ? '/'+location.hash : '/';
       } else {
         setError(data.error || 'مقدرناش نسجّل دخولك. جرّب تاني.');
       }

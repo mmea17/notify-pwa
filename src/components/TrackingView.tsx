@@ -371,6 +371,7 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
 
   return (
     <div className="space-y-6">
+      <div className="text-sm text-teal-300 mb-3">🔥 نشاطك العام · {data?.activity?.current ?? 0} يوم متواصل · أفضل سلسلة {data?.activity?.best ?? 0} يوم</div>
       {/* 1. Global Streak Header Banner */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-950/80 via-slate-900 to-slate-900 border border-emerald-500/30 p-6 sm:p-8 shadow-xl">
         <div className="absolute top-0 left-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none -translate-x-1/2 -translate-y-1/2" />
@@ -379,7 +380,7 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-bold">
               <Flame className="w-4 h-4 text-emerald-400 animate-bounce" />
-              <span>صلوات ورا بعض في وقتها</span>
+              <span>صلوات متتالية</span>
             </div>
 
             <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
@@ -389,7 +390,7 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
                   <span className="text-emerald-400 underline decoration-emerald-500/50 decoration-wavy">
                     {currentStreak}
                   </span>{' '}
-                  صلاة ورا بعض في وقتها 🔥
+                  صلاة ورا بعض 🔥
                 </>
               ) : (
                 'ابدأ سلسلة صلواتك الجديدة من الصلاة الجاية 💪'
@@ -397,7 +398,7 @@ export const TrackingView: React.FC<TrackingViewProps> = () => {
             </h2>
 
             <p className="text-xs sm:text-sm text-slate-300 max-w-xl">
-              كل فرض بتسجّله في وقته بيزوّد العدد. ولو السلسلة اتقطعت، تقدر تبدأ تاني.
+              كل فرض بتسجّله بيحسب، سواء في وقته أو قضاء.
             </p>
           </div>
 

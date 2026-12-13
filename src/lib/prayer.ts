@@ -6,6 +6,7 @@ export interface PrayerInfo {
   time: string; // ISO string
   timeFormatted: string; // e.g. "04:45 ص"
   timestamp: number;
+  delayReason?: string | null;
   status: 'pending' | 'prayed' | 'snoozed' | 'missed';
   preWarningTime: string;
   postCheckTime: string;

@@ -17,6 +17,9 @@ CREATE TABLE IF NOT EXISTS sessions (
 );
 
 CREATE TABLE IF NOT EXISTS user_settings (
+  summary_enabled INTEGER DEFAULT 1,
+  summary_minutes INTEGER DEFAULT 1320,
+  summary_mode TEXT DEFAULT 'fixed',
   user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   country TEXT DEFAULT 'مصر (Egypt)',
   city TEXT DEFAULT 'القاهرة (Cairo)',
@@ -45,6 +48,7 @@ CREATE TABLE IF NOT EXISTS subscriptions (
 );
 
 CREATE TABLE IF NOT EXISTS prayers_log (
+  eligible INTEGER NOT NULL DEFAULT 1,
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   date TEXT NOT NULL,
@@ -84,6 +88,7 @@ CREATE TABLE IF NOT EXISTS time_windows (
 );
 
 CREATE TABLE IF NOT EXISTS routines_log (
+  eligible INTEGER NOT NULL DEFAULT 1,
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   routine_id TEXT NOT NULL REFERENCES time_windows(id) ON DELETE CASCADE,
@@ -135,3 +140,25 @@ CREATE TABLE IF NOT EXISTS prayer_messages (
 CREATE INDEX IF NOT EXISTS idx_prayer_messages_user_lookup 
 ON prayer_messages(user_id, prayer, timing);
 
+
+CREATE TABLE IF NOT EXISTS routine_changes (
+  id INTEGER PRIMARY KEY,
+  routine_id TEXT NOT NULL REFERENCES time_windows(id) ON DELETE CASCADE,
+  active INTEGER NOT NULL,
+  changed_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS changes_by_routine ON routine_changes(routine_id, id);
+CREATE TRIGGER IF NOT EXISTS routine_activation AFTER UPDATE OF is_active ON time_windows
+WHEN OLD.is_active != NEW.is_active
+BEGIN
+  INSERT INTO routine_changes(routine_id, active) VALUES(NEW.id, NEW.is_active);
+  UPDATE time_windows SET last_sent_at=NULL WHERE id=NEW.id;
+END;
+
+CREATE TABLE IF NOT EXISTS reminder_delivery (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  day TEXT NOT NULL,
+  item TEXT NOT NULL,
+  slot TEXT NOT NULL,
+  PRIMARY KEY(user_id, day, item, slot)
+);

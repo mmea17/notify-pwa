@@ -1,3 +1,4 @@
+import { saveRoutine, validDay } from '@/lib/progress';
 import type { APIRoute } from 'astro';
 import { getDB } from '@/lib/db';
 import { getCurrentSession } from '@/lib/auth';
@@ -24,30 +25,9 @@ export const POST: APIRoute = async (context) => {
     const todayStr = getLocalDateString(new Date(), userTz);
 
     const targetDateStr = (bodyDate && /^\d{4}-\d{2}-\d{2}$/.test(bodyDate)) ? bodyDate : todayStr;
-    const logId = `rotlog-${session.user.id}-${targetDateStr}-${routine_id}`;
-
-    if (status === 'completed') {
-      await db.prepare(`
-        INSERT INTO routines_log (id, user_id, routine_id, date, status, completed_at, next_reminder_at)
-        VALUES (?, ?, ?, ?, 'completed', NULL, NULL)
-        ON CONFLICT(user_id, routine_id, date) DO UPDATE SET
-          status = 'completed',
-          completed_at = NULL,
-          next_reminder_at = NULL
-      `).bind(logId, session.user.id, routine_id, targetDateStr).run();
-
-      return new Response(JSON.stringify({ success: true, date: targetDateStr, status: 'completed' }), { status: 200 });
-    } else {
-      await db.prepare(`
-        INSERT INTO routines_log (id, user_id, routine_id, date, status, completed_at, next_reminder_at)
-        VALUES (?, ?, ?, ?, 'pending', NULL, NULL)
-        ON CONFLICT(user_id, routine_id, date) DO UPDATE SET
-          status = 'pending',
-          completed_at = NULL
-      `).bind(logId, session.user.id, routine_id, targetDateStr).run();
-
-      return new Response(JSON.stringify({ success: true, date: targetDateStr, status: 'pending' }), { status: 200 });
-    }
+    if (!validDay(targetDateStr,todayStr)) return new Response(null,{status:400});
+    await saveRoutine(db,session.user.id,routine_id,targetDateStr,todayStr,status==='completed');
+    return Response.json({success:true,date:targetDateStr,status});
   } catch (error: any) {
     return new Response(JSON.stringify({ error: error?.message }), { status: 500 });
   }

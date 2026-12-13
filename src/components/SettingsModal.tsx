@@ -1,3 +1,5 @@
+import { calculateDailyPrayers } from '@/lib/prayer';
+import { clock,minuteAt,parseTime,summaryTime } from '@/lib/summaryTime';
 import React, { useState, useEffect } from 'react';
 import { X, Save, MapPin, BellRing, Compass, Check } from 'lucide-react';
 import { COUNTRIES_DATA, CALCULATION_METHODS } from '@/lib/countries';
@@ -10,7 +12,7 @@ interface SettingsModalProps {
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialSettings, onSaved }) => {
-  if (!isOpen) return null;
+
 
   const [country, setCountry] = useState(initialSettings?.country || 'مصر');
   const [city, setCity] = useState(initialSettings?.city || 'القاهرة');
@@ -25,6 +27,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, i
   // Available cities for the selected country
   const currentCountryData = COUNTRIES_DATA.find(c => c.nameAr === country || c.nameEn === country) || COUNTRIES_DATA[0];
 
+  const [enabled,setEnabled]=useState(!!(initialSettings.summary_enabled ?? 1));
+  const [mode,setMode]=useState(initialSettings.summary_mode || 'fixed');
+  const [minutes,setMinutes]=useState<number>(initialSettings.summary_minutes ?? 1320);
+  if (!isOpen) return null;
+  const place=currentCountryData.cities.find(c=>c.nameAr===city || c.nameEn===city) || currentCountryData.cities[0];
+  const zone=currentCountryData.timezone;
+  const daily=calculateDailyPrayers(place.latitude,place.longitude,method,madhab,new Date(),15,15,zone);
+  const isha=minuteAt(daily.isha.timestamp,zone);
+  const schedule=summaryTime(isha,mode,minutes);
+  const changed=mode!==initialSettings.summary_mode || minutes!==initialSettings.summary_minutes;
   const handleCountryChange = (newCountryName: string) => {
     setCountry(newCountryName);
     const found = COUNTRIES_DATA.find(c => c.nameAr === newCountryName || c.nameEn === newCountryName);
@@ -48,6 +60,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, i
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          summary_enabled:Number(enabled),
+          summary_mode:enabled?mode:initialSettings.summary_mode,summary_minutes:enabled?minutes:initialSettings.summary_minutes,
           country,
           city,
           latitude: foundCity ? foundCity.latitude : 30.0444,
@@ -80,7 +94,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, i
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-fadeIn">
-      <div className="relative w-full max-w-lg bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl">
+      <div className="relative max-h-[92dvh] overflow-y-auto w-full max-w-lg bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl">
         <div className="flex items-center justify-between pb-4 border-b border-slate-800">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
@@ -229,6 +243,32 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, i
             </div>
           </div>
 
+          <fieldset className="space-y-3 rounded-2xl bg-slate-950/50 p-4 text-sm">
+            <label className="flex items-center gap-2 font-bold text-teal-300">
+              <input type="checkbox" className="accent-teal-400" checked={enabled} onChange={e=>setEnabled(e.target.checked)}/>
+              ملخص آخر اليوم
+            </label>
+            {enabled && <>
+              <div className="text-xs text-slate-300">بعد العشاء ({daily.isha.timeFormatted}) وقبل نص الليل</div>
+              <div className="flex gap-2">
+                <select aria-label="طريقة تحديد موعد الملخص" className="min-w-0 flex-1 bg-slate-800 rounded-xl p-2" value={mode}
+                  onChange={e=>{setMode(e.target.value); setMinutes(e.target.value==='fixed'?schedule.minute:Math.max(1,schedule.minute-isha))}}>
+                  <option value="fixed">ساعة ثابتة</option><option value="offset">دقايق بعد العشاء</option>
+                </select>
+                {mode==='fixed' ?
+                  <input aria-label="موعد الملخص" type="time" required className="w-32 rounded-xl bg-slate-800 p-2" dir="ltr"
+                    value={Number.isFinite(minutes)?clock(minutes):''} min={schedule.valid||changed?clock(isha+1):undefined} max="23:59"
+                    onChange={e=>setMinutes(parseTime(e.target.value))}/> :
+                  <input aria-label="دقايق بعد العشاء" type="number" required className="w-20 rounded-xl bg-slate-800 p-2"
+                    min={1} max={schedule.valid||changed?1439-isha:undefined} value={minutes||''} onChange={e=>setMinutes(Number(e.target.value))}/>}
+              </div>
+              <p className="text-xs text-amber-200" aria-live="polite">
+                {schedule.valid ? 'ميعاد الملخص النهارده '+clock(schedule.minute) :
+                 changed ? 'اختار وقت بعد العشاء وقبل نص الليل.' :
+                 'الميعاد المحفوظ خارج النطاق. هنستخدم '+clock(schedule.minute)+' مؤقتًا.'}
+              </p>
+            </>}
+          </fieldset>
           <div className="flex items-center justify-between pt-4 border-t border-slate-800">
             {success ? (
               <span className="text-xs text-emerald-400 font-bold flex items-center gap-1">

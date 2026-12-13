@@ -13,6 +13,7 @@ import { TrackingView } from './TrackingView';
 import { RoutineTrackingView } from './RoutineTrackingView';
 import { AthkarView } from './AthkarView';
 import { PrayerMessagesView } from './PrayerMessagesView';
+import { DailyReview } from './DailyReview';
 import { SettingsModal } from './SettingsModal';
 
 interface DashboardAppProps {
@@ -25,9 +26,10 @@ export const DashboardApp: React.FC<DashboardAppProps> = ({ user, settings: init
   const [settings, setSettings] = useState(initSettings);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
-  const [isOffline, setIsOffline] = useState(typeof navigator !== 'undefined' ? !navigator.onLine : false);
+  const [isOffline, setIsOffline] = useState(false);
 
   useEffect(() => {
+    setIsOffline(!navigator.onLine);
     const handleOnline = () => setIsOffline(false);
     const handleOffline = () => setIsOffline(true);
     window.addEventListener('online', handleOnline);
@@ -262,13 +264,14 @@ export const DashboardApp: React.FC<DashboardAppProps> = ({ user, settings: init
         )}
       </main>
 
+      <DailyReview onSaved={()=>setRefreshKey(k=>k+1)} />
       {/* Settings Modal */}
-      <SettingsModal
+      {isSettingsOpen && <SettingsModal
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
         initialSettings={settings}
         onSaved={handleSettingsSaved}
-      />
+      />}
     </div>
   );
 };

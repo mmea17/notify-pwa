@@ -74,13 +74,13 @@ export const POST: APIRoute = async (context) => {
 
     await db.batch([
       db.prepare(`
-        INSERT INTO time_windows (id, user_id, name, icon, start_time, end_time, mode)
-        VALUES (?, ?, 'فترة العمل الصباحية', 'Briefcase', '09:00', '14:00', 'random')
+        INSERT INTO time_windows (id, user_id, name, icon, start_time, end_time, mode, routine_type, timing_type)
+        VALUES (?, ?, 'فترة العمل الصباحية', 'Briefcase', '09:00', '14:00', 'random', 'continuous', 'fixed_time')
       `).bind(winMorningId, userId),
 
       db.prepare(`
-        INSERT INTO time_windows (id, user_id, name, icon, start_time, end_time, mode)
-        VALUES (?, ?, 'فترة المساء والراحة', 'Moon', '18:00', '22:00', 'random')
+        INSERT INTO time_windows (id, user_id, name, icon, start_time, end_time, mode, routine_type, timing_type)
+        VALUES (?, ?, 'فترة المساء والراحة', 'Moon', '18:00', '22:00', 'random', 'continuous', 'fixed_time')
       `).bind(winEveningId, userId),
 
       // Morning Messages

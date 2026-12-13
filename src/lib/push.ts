@@ -56,9 +56,10 @@ export async function sendPushToSubscription(
   subscription: { endpoint: string; p256dh: string; auth: string },
   payload: PushNotificationPayload,
   vapid: { publicKey: string; privateKey: string; subject: string }
-): Promise<boolean> {
+): Promise<boolean | null> {
   try {
     const sub = {
+      expirationTime: null,
       endpoint: subscription.endpoint,
       keys: {
         p256dh: subscription.p256dh,
@@ -68,7 +69,7 @@ export async function sendPushToSubscription(
 
     const pushPayload = await buildPushPayload(
       {
-        data: payload,
+        data: {...payload},
         options: {
           ttl: 86400, // Keep in FCM queue for 24 hours so offline devices receive it upon reconnect
           urgency: 'high',
@@ -93,10 +94,10 @@ export async function sendPushToSubscription(
     }
 
     console.warn('Push response status:', res.status, await res.text());
-    return false;
+    return null;
   } catch (error: any) {
     console.error('Failed to send push notification:', error?.message || error);
-    return false;
+    return null;
   }
 }
 
@@ -131,7 +132,7 @@ export async function sendPushToUser(
 
     if (success) {
       sentCount++;
-    } else {
+    } else if (success === false) {
       expiredIds.push(sub.id as string);
     }
   }
